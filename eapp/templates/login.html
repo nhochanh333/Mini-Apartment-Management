@@ -1,4 +1,3 @@
-
 {% extends 'layout/base.html' %}
 
 {% block title %}
@@ -6,102 +5,85 @@
 {% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 {% endblock %}
 
 {% block content %}
 
-<div class="auth-container">
+    <div class="auth-container">
 
-    <div class="card auth-card border-0 shadow">
+        <div class="card auth-card border-0 shadow">
 
-        <div class="card-body p-4 p-md-5">
-            <!-- Logo -->
-            <div class="text-center mb-4">
+            <div class="card-body p-4 p-md-5">
+                <!-- Logo -->
+                <div class="text-center mb-4">
 
-                <i class="bi bi-buildings-fill auth-icon"></i>
+                    <i class="bi bi-buildings-fill auth-icon"></i>
 
-                <h3 class="fw-bold mt-3">
-                    Đăng nhập
-                </h3>
+                    <h3 class="fw-bold mt-3">
+                        Đăng nhập
+                    </h3>
 
-            </div>
-
-
-            <!-- Form đăng nhập -->
-            <form method="POST"
-                  action="/login">
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Tên đăng nhập
-                    </label>
-                    <input type="text"
-                           name="username"
-                           class="form-control"
-                           placeholder="Nhập tên đăng nhập"
-                           required>
-
+{#                    hiển thị lỗi#}
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">
-                        Mật khẩu
-                    </label>
+                {% if err_msg %}
+                    <div class="alert alert-danger">
+                        {{ err_msg }}
+                    </div>
+                {% endif %}
 
-                    <input type="password"
-                           name="password"
-                           class="form-control"
-                           placeholder="Nhập mật khẩu"
-                           required>
-
-                </div>
-
-
-                <div class="d-flex justify-content-between mb-4">
-
-                    <div class="form-check">
-
-                        <input class="form-check-input"
-                               type="checkbox"
-                               name="remember">
-
-                        <label class="form-check-label">
-                            Ghi nhớ đăng nhập
+                <!-- Form đăng nhập -->
+                <form method="POST"
+                      action="/login?next=/">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Tên đăng nhập
                         </label>
+                        <input type="text"
+                               name="username"
+                               class="form-control"
+                               placeholder="Nhập tên đăng nhập"
+                               required>
+
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Mật khẩu
+                        </label>
+
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Nhập mật khẩu"
+                               required>
 
                     </div>
 
-                    <a href="#" class="auth-link">
-                        Quên mật khẩu?
-                    </a>
+                    <button type="submit"
+                            class="btn btn-primary w-100 py-2">
 
-                </div>
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Đăng nhập
 
+                    </button>
 
-                <button type="submit"
-                        class="btn btn-primary w-100 py-2">
-
-                    <i class="bi bi-box-arrow-in-right me-2"></i>
-                    Đăng nhập
-
-                </button>
-
-            </form>
+                </form>
 
 
-            <div class="text-center mt-4">
+                <div class="text-center mt-4">
 
                 <span class="text-secondary">
                     Chưa có tài khoản?
                 </span>
 
-                <a href="/register"
-                   class="auth-link fw-semibold">
+                    <a href="/register"
+                       class="auth-link fw-semibold">
 
-                    Đăng ký
+                        Đăng ký
 
-                </a>
+                    </a>
+
+                </div>
 
             </div>
 
@@ -109,16 +91,12 @@
 
     </div>
 
-</div>
-
 {% endblock %}
 
 <!--method="POST": Gửi dữ liệu bằng phương thức POST.-->
 
 
-
 <!--action: Xác định URL tiếp nhận dữ liệu.-->
-
 
 
 <!--url_for('login'): Tạo URL từ tên hàm route login.-->

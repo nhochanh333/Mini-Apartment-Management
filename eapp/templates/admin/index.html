@@ -1,73 +1,38 @@
-
 {% extends 'admin/master.html' %}
 
 {% block body %}
 
-<div class="auth-container">
+    {% if current_user.is_authenticated %}
 
-    <div class="card auth-card border-0 shadow">
-
-        <div class="card-body p-4 p-md-5">
-
-            <!-- Logo -->
-            <div class="text-center mb-4">
-
-                <i class="bi bi-buildings-fill auth-icon"></i>
-
-                <h3 class="fw-bold mt-3">
-                    Đăng nhập quản trị
-                </h3>
-
-                <p class="text-secondary">
-                    Mini Apartment Management
-                </p>
-
+        <div class="row">
+            <div class="col-2">
+                <img src="{{ current_user.avatar }}"
+                     class="img-fluid rounded-circle"/>
             </div>
 
-            <!-- Form đăng nhập -->
-            <form method="POST" action="/admin">
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Tên đăng nhập
-                    </label>
-
-                    <input type="text"
-                           name="username"
-                           class="form-control"
-                           placeholder="Nhập tên đăng nhập"
-                           required>
-
-                </div>
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Mật khẩu
-                    </label>
-
-                    <input type="password"
-                           name="password"
-                           class="form-control"
-                           placeholder="Nhập mật khẩu"
-                           required>
-
-                </div>
-                <button type="submit"
-                        class="btn btn-primary w-100 py-2">
-
-                    <i class="bi bi-box-arrow-in-right me-2"></i>
-                    Đăng nhập
-
-                </button>
-
-            </form>
-
+            <div class="col-10">
+                Chào {{ current_user.username }} !
+            </div>
         </div>
 
-    </div>
+        <h2>Manager Dashboard</h2>
 
-</div>
+        {% include 'admin/components/overview_cards.html' %}
+
+    {% else %}
+        <h1 class="text-center text-success">ĐĂNG NHẬP QUẢN TRỊ</h1>
+
+        <form method="post" action="/login">
+            <div class="form-group">
+                <label for="username">Tên đăng nhập:</label>
+                <input type="text" class="form-control" placeholder="Tên đăng nhập" id="username" name="username"/>
+            </div>
+            <div class="form-group">
+                <label for="pwd">Mật khẩu:</label>
+                <input type="password" class="form-control" placeholder="Mật khẩu" id="pwd" name="password"/>
+            </div>
+            <button type="submit" class="btn btn-primary">Đăng nhập</button>
+        </form>
+    {% endif %}
 
 {% endblock %}

@@ -1,0 +1,18 @@
+
+{% extends 'staff/base.html' %}
+
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block staff_content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Tổng quan nhân viên</h2>
+    <p class="text-muted">
+        Xin chào {{ current_user.username }}!
+        Chào mừng bạn đến với hệ thống quản lý chung cư mini.
+    </p>
+</div>
+
+{% include 'admin/components/overview_cards.html' %}
+
+{% endblock %}

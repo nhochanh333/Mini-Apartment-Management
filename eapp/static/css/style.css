@@ -1,29 +1,65 @@
+
+/* =====================================================
+   MINI APARTMENT MANAGEMENT SYSTEM
+   MAIN STYLESHEET
+===================================================== */
+
+
+/* =====================================================
+   01. ROOT VARIABLES
+===================================================== */
+
 :root {
+    /* Main colors */
     --primary-color: #2563eb;
     --primary-dark: #1e40af;
     --secondary-color: #0f172a;
+
+    /* Text colors */
     --text-color: #334155;
     --muted-color: #64748b;
+
+    /* Background colors */
     --light-bg: #f8fafc;
     --white: #ffffff;
-    --border-color: #e2e8f0;
-}
-/* ==============================
-   GLOBAL
-================================= */
 
-html, body {
+    /* Border */
+    --border-color: #e2e8f0;
+
+    /* Homepage colors */
+    --home-primary: #2563eb;
+    --home-primary-dark: #1e40af;
+    --home-navy: #0f172a;
+    --home-text: #334155;
+    --home-muted: #64748b;
+    --home-bg: #f8fafc;
+    --home-white: #ffffff;
+    --home-border: #e2e8f0;
+    --home-soft-blue: #eff6ff;
+
+    /* Homepage effects */
+    --home-radius: 22px;
+    --home-shadow: 0 15px 45px rgba(15, 23, 42, .08);
+}
+
+
+/* =====================================================
+   02. GLOBAL
+===================================================== */
+
+html,
+body {
     min-height: 100%;
 }
 
 body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background-color: #f4f7fb;
-    color: #334155;
-
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text-color);
+    background-color: #f4f7fb;
 }
 
 .main-content {
@@ -31,15 +67,15 @@ body {
 }
 
 
-/* ==============================
-   HEADER
-================================= */
+/* =====================================================
+   03. HEADER / NAVBAR
+===================================================== */
 
 .main-navbar {
-    background: linear-gradient(135deg, #123b67, #2563a6);
     padding: 14px 0;
 
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+    background: linear-gradient(135deg, #123b67, #2563a6);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .12);
 }
 
 .navbar-brand {
@@ -49,50 +85,52 @@ body {
 .brand-title {
     font-size: 17px;
     font-weight: 700;
-    letter-spacing: 0.8px;
+    letter-spacing: .8px;
 }
 
 .brand-subtitle {
+    color: #cbdcf0;
     font-size: 10px;
     letter-spacing: 1.5px;
-    color: #cbdcf0;
 }
 
 .main-navbar .nav-link {
+    padding: 10px 12px !important;
+
     color: #e2eaf4;
     font-size: 14px;
     font-weight: 500;
 
-    padding: 10px 12px !important;
-    transition: 0.2s;
+    transition: .2s ease;
 }
 
 .main-navbar .nav-link:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    background-color: rgba(255, 255, 255, .12);
     border-radius: 6px;
 }
 
 
-/* ==============================
-   FOOTER
-================================= */
+/* =====================================================
+   04. FOOTER
+===================================================== */
 
 .main-footer {
-    background-color: #123b67;
-    color: #e2eaf4;
     margin-top: auto;
+
+    color: #e2eaf4;
+    background-color: #123b67;
 }
 
 .footer-title {
+    color: #fff;
     font-size: 17px;
     font-weight: 700;
-    color: #ffffff;
 }
 
 .footer-description {
-    font-size: 13px;
     color: #cbdcf0;
+    font-size: 13px;
     line-height: 1.7;
 }
 
@@ -101,21 +139,999 @@ body {
 }
 
 .footer-divider {
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, .2);
 }
 
 .footer-copyright {
-    font-size: 12px;
     color: #cbdcf0;
+    font-size: 12px;
 }
 
 
-/* ==============================
-   RESPONSIVE
-================================= */
+/* =====================================================
+   05. PUBLIC HOMEPAGE
+===================================================== */
+
+
+/* -----------------------------------------------------
+   05.1 HOME GLOBAL
+----------------------------------------------------- */
+
+.home-page {
+    overflow: hidden;
+    background: var(--home-white);
+}
+
+.home-page section {
+    position: relative;
+}
+
+.home-page .container {
+    position: relative;
+    z-index: 1;
+}
+
+.home-page .section-subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--home-primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.home-page .section-subtitle::before {
+    content: "";
+    width: 25px;
+    height: 2px;
+
+    background: var(--home-primary);
+}
+
+.home-page .section-title {
+    color: var(--home-navy);
+    font-size: clamp(28px, 3vw, 39px);
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    line-height: 1.25;
+}
+
+.home-page .section-description {
+    max-width: 620px;
+    margin: 15px auto 0;
+
+    color: var(--home-muted);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+
+/* -----------------------------------------------------
+   05.2 HERO SECTION
+----------------------------------------------------- */
+
+.home-page .hero-section {
+    position: relative;
+    padding: 95px 0 105px;
+
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(147, 197, 253, .35),
+            transparent 28%
+        ),
+        linear-gradient(
+            125deg,
+            #f8fbff 0%,
+            #edf5ff 55%,
+            #e4efff 100%
+        );
+}
+
+.home-page .hero-section::before {
+    content: "";
+    position: absolute;
+
+    width: 430px;
+    height: 430px;
+    right: -170px;
+    top: -180px;
+
+    border: 1px solid rgba(37, 99, 235, .10);
+    border-radius: 50%;
+}
+
+.home-page .hero-section::after {
+    content: "";
+    position: absolute;
+
+    width: 300px;
+    height: 300px;
+    right: -100px;
+    top: -110px;
+
+    border: 1px solid rgba(37, 99, 235, .08);
+    border-radius: 50%;
+}
+
+.home-page .hero-content {
+    max-width: 570px;
+}
+
+.home-page .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 17px;
+
+    border: 1px solid #dbeafe;
+    border-radius: 50px;
+
+    color: var(--home-primary-dark);
+    background: rgba(255, 255, 255, .75);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    box-shadow: 0 5px 18px rgba(37, 99, 235, .06);
+}
+
+.home-page .hero-title {
+    margin-top: 25px;
+
+    color: var(--home-navy);
+    font-size: clamp(38px, 4.3vw, 58px);
+    font-weight: 850;
+    letter-spacing: -2px;
+    line-height: 1.13;
+}
+
+.home-page .hero-title span {
+    display: inline;
+    color: var(--home-primary);
+}
+
+.home-page .hero-description {
+    max-width: 510px;
+    margin-top: 23px;
+
+    color: var(--home-muted);
+    font-size: 15px;
+    line-height: 1.95;
+}
+
+
+/* HERO BUTTONS */
+
+.home-page .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 30px;
+}
+
+.home-page .hero-actions .btn {
+    padding: 13px 23px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    transition: .3s ease;
+}
+
+.home-page .hero-actions .btn-primary {
+    border-color: var(--home-primary);
+    background: var(--home-primary);
+
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .22);
+}
+
+.home-page .hero-actions .btn-primary:hover {
+    transform: translateY(-4px);
+
+    border-color: var(--home-primary-dark);
+    background: var(--home-primary-dark);
+
+    box-shadow: 0 12px 25px rgba(37, 99, 235, .28);
+}
+
+.home-page .hero-actions .btn-outline-primary {
+    border-color: #bfdbfe;
+
+    color: var(--home-primary-dark);
+    background: rgba(255, 255, 255, .55);
+}
+
+.home-page .hero-actions .btn-outline-primary:hover {
+    transform: translateY(-4px);
+
+    color: var(--home-primary-dark);
+    background: #fff;
+}
+
+
+/* HERO FEATURES */
+
+.home-page .hero-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-top: 43px;
+}
+
+.home-page .hero-feature {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.home-page .hero-feature > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 12px;
+
+    color: var(--home-primary);
+    background: #fff;
+
+    font-size: 19px;
+
+    box-shadow: 0 5px 15px rgba(15, 23, 42, .05);
+}
+
+.home-page .hero-feature h6 {
+    margin: 0 0 3px;
+
+    color: var(--home-navy);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.home-page .hero-feature small {
+    color: var(--home-muted);
+    font-size: 11px;
+}
+
+
+/* HERO IMAGE */
+
+.home-page .hero-image-wrapper {
+    position: relative;
+    padding: 0 12px 30px 20px;
+}
+
+.home-page .hero-image-wrapper::before {
+    content: "";
+    position: absolute;
+
+    width: 75%;
+    height: 85%;
+    right: 0;
+    top: -18px;
+
+    border: 2px solid rgba(37, 99, 235, .20);
+    border-radius: 28px;
+}
+
+.home-page .hero-image {
+    position: relative;
+
+    width: 100%;
+    height: 480px;
+
+    object-fit: cover;
+    border-radius: 28px 28px 28px 80px;
+
+    box-shadow: 0 25px 60px rgba(15, 23, 42, .18);
+}
+
+.home-page .hero-image-caption {
+    position: absolute;
+    left: 0;
+    bottom: 5px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 16px 21px;
+
+    border: 1px solid rgba(255, 255, 255, .8);
+    border-radius: 15px;
+
+    color: var(--home-navy);
+    background: rgba(255, 255, 255, .94);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .12);
+    backdrop-filter: blur(12px);
+}
+
+
+/* -----------------------------------------------------
+   05.3 OVERVIEW SECTION
+----------------------------------------------------- */
+
+.home-page .overview-section {
+    padding: 105px 0 !important;
+    background: #fff;
+}
+
+.home-page .overview-section .section-heading {
+    margin-bottom: 65px;
+}
+
+.home-page .overview-image-wrapper {
+    position: relative;
+    padding: 0 25px 25px 0;
+}
+
+.home-page .overview-image-wrapper::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    right: 0;
+    bottom: 0;
+
+    width: 75%;
+    height: 75%;
+
+    border-radius: 25px;
+    background: #dbeafe;
+}
+
+.home-page .overview-image {
+    width: 100%;
+    height: 400px;
+
+    object-fit: cover;
+    border-radius: 18px 75px 18px 18px;
+
+    box-shadow: var(--home-shadow);
+}
+
+.home-page .overview-content {
+    padding-left: 25px;
+}
+
+.home-page .overview-content h3 {
+    margin: 18px 0;
+
+    color: var(--home-navy);
+    font-size: clamp(26px, 3vw, 35px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.35;
+}
+
+.home-page .overview-content p {
+    color: var(--home-muted);
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+.home-page .overview-content .btn {
+    margin-top: 15px;
+    padding: 12px 21px;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: .3s;
+}
+
+.home-page .overview-content .btn:hover {
+    transform: translateY(-3px);
+}
+
+
+/* -----------------------------------------------------
+   05.4 AMENITIES
+----------------------------------------------------- */
+
+.home-page .amenities-section {
+    margin-top: 100px;
+}
+
+.home-page .amenities-heading {
+    margin-bottom: 35px;
+}
+
+.home-page .amenities-heading h3 {
+    color: var(--home-navy);
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.home-page .amenities-heading p {
+    margin-top: 10px;
+
+    color: var(--home-muted);
+    font-size: 14px;
+}
+
+.home-page .amenity-card {
+    position: relative;
+
+    height: 100%;
+    padding: 28px 23px;
+
+    overflow: hidden;
+
+    border: 1px solid #edf1f7;
+    border-radius: 18px;
+
+    background: #fff;
+
+    transition: .35s ease;
+}
+
+.home-page .amenity-card::after {
+    content: "";
+    position: absolute;
+
+    width: 90px;
+    height: 90px;
+    right: -40px;
+    bottom: -45px;
+
+    border-radius: 50%;
+    background: #eff6ff;
+
+    transition: .35s ease;
+}
+
+.home-page .amenity-card:hover {
+    transform: translateY(-8px);
+
+    border-color: #bfdbfe;
+
+    box-shadow: 0 18px 35px rgba(37, 99, 235, .09);
+}
+
+.home-page .amenity-card:hover::after {
+    transform: scale(2);
+}
+
+.home-page .amenity-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 54px;
+    height: 54px;
+    margin-bottom: 22px;
+
+    border-radius: 15px;
+
+    color: var(--home-primary);
+    background: var(--home-soft-blue);
+
+    font-size: 24px;
+}
+
+.home-page .amenity-card h5 {
+    position: relative;
+    z-index: 1;
+
+    margin-bottom: 10px;
+
+    color: var(--home-navy);
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.home-page .amenity-card p {
+    position: relative;
+    z-index: 1;
+
+    margin: 0;
+
+    color: var(--home-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* -----------------------------------------------------
+   05.5 FEATURED APARTMENTS
+----------------------------------------------------- */
+
+.home-page .featured-apartments {
+    padding: 100px 0 !important;
+
+    background:
+        radial-gradient(
+            circle at 5% 95%,
+            rgba(219, 234, 254, .7),
+            transparent 25%
+        ),
+        #f5f8fd !important;
+}
+
+.home-page .featured-heading {
+    margin-bottom: 45px;
+}
+
+.home-page .featured-heading h2 {
+    margin-top: 12px;
+}
+
+.home-page .featured-heading p {
+    max-width: 500px;
+
+    color: var(--home-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.home-page .featured-heading .btn {
+    padding: 12px 20px;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* APARTMENT CARD */
+
+.home-page .apartment-card {
+    height: 100%;
+    overflow: hidden;
+
+    border: 1px solid #edf1f7 !important;
+    border-radius: 20px;
+
+    background: #fff;
+
+    box-shadow: 0 5px 20px rgba(15, 23, 42, .035);
+
+    transition: .35s ease;
+}
+
+.home-page .apartment-card:hover {
+    transform: translateY(-9px);
+
+    box-shadow: 0 20px 45px rgba(15, 23, 42, .11);
+}
+
+.home-page .apartment-image-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+.home-page .apartment-card .card-img-top {
+    width: 100%;
+    height: 245px;
+
+    object-fit: cover;
+
+    transition: transform .6s ease;
+}
+
+.home-page .apartment-card:hover .card-img-top {
+    transform: scale(1.07);
+}
+
+.home-page .apartment-card .card-body {
+    padding: 25px !important;
+}
+
+.home-page .apartment-card h5 {
+    margin-bottom: 13px;
+
+    color: var(--home-navy);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.home-page .apartment-card .apartment-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+
+    color: var(--home-muted);
+    font-size: 12px;
+}
+
+.home-page .apartment-card hr {
+    margin: 20px 0;
+
+    border-color: var(--home-border);
+    opacity: 1;
+}
+
+.home-page .apartment-card .btn {
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.home-page .apartment-card .price {
+    color: var(--home-primary);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.home-page .apartment-card .roommate-badge {
+    display: inline-block;
+    padding: 6px 10px;
+
+    border-radius: 7px;
+
+    color: #7e22ce;
+    background: #f3e8ff;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   06. STAFF DASHBOARD
+===================================================== */
+
+
+/* -----------------------------------------------------
+   06.1 DASHBOARD GLOBAL
+----------------------------------------------------- */
+
+.staff-dashboard {
+    width: 100%;
+    padding: 8px 4px 24px;
+
+    color: #1e293b;
+}
+
+
+/* -----------------------------------------------------
+   06.2 PAGE HEADER
+----------------------------------------------------- */
+
+.staff-dashboard .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    margin-bottom: 30px;
+}
+
+.staff-dashboard .dashboard-subtitle {
+    display: inline-block;
+    margin-bottom: 8px;
+
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.staff-dashboard .dashboard-header h2 {
+    margin-bottom: 8px;
+
+    color: #173f6b;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.staff-dashboard .dashboard-header p {
+    margin: 0;
+
+    color: #64748b;
+    font-size: 14px;
+}
+
+.staff-dashboard .dashboard-date {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 11px 16px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    color: #475569;
+    background: #fff;
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+
+/* -----------------------------------------------------
+   06.3 OVERVIEW CARDS
+----------------------------------------------------- */
+
+.staff-dashboard .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+
+    margin-bottom: 36px;
+}
+
+.staff-dashboard .overview-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+
+    padding: 22px 18px;
+
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+
+    background: #fff;
+
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+
+    transition: .25s ease;
+}
+
+.staff-dashboard .overview-card:hover {
+    transform: translateY(-4px);
+
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+}
+
+.staff-dashboard .overview-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 12px;
+
+    font-size: 21px;
+}
+
+.staff-dashboard .icon-blue {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.staff-dashboard .icon-green {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.staff-dashboard .icon-orange {
+    color: #ea580c;
+    background: #fff7ed;
+}
+
+.staff-dashboard .icon-purple {
+    color: #9333ea;
+    background: #faf5ff;
+}
+
+.staff-dashboard .overview-info {
+    min-width: 0;
+}
+
+.staff-dashboard .overview-info p {
+    margin: 2px 0 7px;
+
+    color: #64748b;
+    font-size: 13px;
+}
+
+.staff-dashboard .overview-info h3 {
+    margin: 0 0 6px;
+
+    color: #173f6b;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.staff-dashboard .overview-info span {
+    display: block;
+
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+
+/* -----------------------------------------------------
+   06.4 SECTION HEADING
+----------------------------------------------------- */
+
+.staff-dashboard .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 18px;
+}
+
+.staff-dashboard .section-heading h4 {
+    margin-bottom: 6px;
+
+    color: #173f6b;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.staff-dashboard .section-heading p {
+    margin: 0;
+
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* -----------------------------------------------------
+   06.5 ACTION CARDS
+----------------------------------------------------- */
+
+.staff-dashboard .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+
+    margin-bottom: 30px;
+}
+
+.staff-dashboard .action-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+
+    padding: 22px;
+
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+
+    color: inherit;
+    background: #fff;
+
+    text-decoration: none;
+
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+
+    transition: .25s ease;
+}
+
+.staff-dashboard .action-card:hover {
+    transform: translateY(-4px);
+
+    border-color: #bfdbfe;
+
+    box-shadow: 0 8px 22px rgba(37, 99, 235, .09);
+}
+
+.staff-dashboard .action-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    border-radius: 13px;
+
+    font-size: 22px;
+}
+
+.staff-dashboard .action-blue {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.staff-dashboard .action-green {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.staff-dashboard .action-orange {
+    color: #ea580c;
+    background: #fff7ed;
+}
+
+.staff-dashboard .action-purple {
+    color: #9333ea;
+    background: #faf5ff;
+}
+
+.staff-dashboard .action-content h5 {
+    margin: 2px 0 8px;
+
+    color: #173f6b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.staff-dashboard .action-content p {
+    margin-bottom: 13px;
+
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.staff-dashboard .action-content span {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.staff-dashboard .action-content span i {
+    margin-left: 4px;
+    transition: margin-left .2s ease;
+}
+
+.staff-dashboard .action-card:hover .action-content span i {
+    margin-left: 9px;
+}
+
+
+/* -----------------------------------------------------
+   06.6 STAFF NOTICE
+----------------------------------------------------- */
+
+.staff-dashboard .staff-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 19px 22px;
+
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+
+    background: #eff6ff;
+}
+
+.staff-dashboard .notice-icon {
+    color: #2563eb;
+    font-size: 21px;
+}
+
+.staff-dashboard .staff-notice h5 {
+    margin-bottom: 6px;
+
+    color: #1e40af;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.staff-dashboard .staff-notice p {
+    margin: 0;
+
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   07. RESPONSIVE
+===================================================== */
+
+
+/* NAVBAR */
 
 @media (max-width: 991px) {
-
     .main-navbar .navbar-nav {
         padding-top: 15px;
         align-items: stretch !important;
@@ -124,356 +1140,428 @@ body {
     .main-navbar .nav-link {
         padding: 10px 0 !important;
     }
-
 }
 
 
-/* =========================
-   HOME PAGE
-========================= */
+/* HOMEPAGE - TABLET */
 
-/* =========================================
-   2. HERO SECTION
-========================================= */
+@media (max-width: 991px) {
+    .home-page .hero-section {
+        padding: 70px 0 85px;
+    }
 
-.hero-section {
-    padding: 85px 0;
-    background: linear-gradient(
-        135deg,
-        #f8fbff 0%,
-        #eef5ff 55%,
-        #e8f1ff 100%
-    );
-}
+    .home-page .hero-image {
+        height: 400px;
+    }
 
-.hero-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 9px 16px;
-    border-radius: 50px;
-    background-color: #dbeafe;
-    color: var(--primary-dark);
-    font-size: 13px;
-    font-weight: 600;
-}
+    .home-page .overview-section,
+    .home-page .featured-apartments {
+        padding: 75px 0 !important;
+    }
 
-.hero-title {
-    color: var(--secondary-color);
-    font-size: clamp(36px, 4vw, 52px);
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -1px;
-}
+    .home-page .overview-content {
+        padding-left: 0;
+    }
 
-.hero-title span {
-    display: block;
-    color: var(--primary-color);
-}
-
-.hero-description {
-    max-width: 540px;
-    color: var(--muted-color);
-    font-size: 16px;
-    line-height: 1.9;
-}
-
-.hero-section .btn {
-    border-radius: 8px;
-    padding: 12px 22px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-}
-
-.hero-section .btn-primary {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
-}
-
-.hero-section .btn-primary:hover {
-    background-color: var(--primary-dark);
-    border-color: var(--primary-dark);
-    transform: translateY(-3px);
-}
-
-.hero-section .btn-outline-primary:hover {
-    transform: translateY(-3px);
-}
-
-.hero-feature {
-    padding-top: 10px;
-}
-
-.hero-feature i {
-    color: var(--primary-color);
-    font-size: 25px;
-}
-
-.hero-feature h6 {
-    margin: 9px 0 3px;
-    color: var(--secondary-color);
-    font-weight: 700;
-}
-
-.hero-feature small {
-    color: var(--muted-color);
-    font-size: 12px;
-}
-
-.hero-image-wrapper {
-    position: relative;
-    padding: 12px;
-}
-
-.hero-image {
-    width: 100%;
-    height: 450px;
-    object-fit: cover;
-    border-radius: 20px;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
-}
-
-.hero-image-caption {
-    position: absolute;
-    left: 30px;
-    bottom: 30px;
-    padding: 14px 20px;
-    border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.95);
-    color: var(--secondary-color);
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    .home-page .amenities-section {
+        margin-top: 75px;
+    }
 }
 
 
-/* =========================================
-   3. OVERVIEW SECTION
-========================================= */
+/* HOMEPAGE - MOBILE */
 
-.overview-section {
-    padding-top: 85px !important;
-    padding-bottom: 85px !important;
+@media (max-width: 767px) {
+    .home-page .hero-section {
+        padding: 55px 0 65px;
+    }
+
+    .home-page .hero-title {
+        font-size: 38px;
+        letter-spacing: -1.4px;
+    }
+
+    .home-page .hero-image-wrapper {
+        margin-top: 25px;
+        padding-left: 10px;
+    }
+
+    .home-page .hero-image {
+        height: 310px;
+        border-radius: 20px 20px 20px 55px;
+    }
+
+    .home-page .hero-features {
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .home-page .hero-feature {
+        gap: 7px;
+    }
+
+    .home-page .hero-feature > i {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .home-page .hero-feature small {
+        font-size: 10px;
+    }
+
+    .home-page .overview-section,
+    .home-page .featured-apartments {
+        padding: 65px 0 !important;
+    }
+
+    .home-page .overview-image {
+        height: 290px;
+    }
+
+    .home-page .overview-content {
+        margin-top: 20px;
+    }
+
+    .home-page .amenities-section {
+        margin-top: 65px;
+    }
+
+    .home-page .amenity-card {
+        padding: 22px 16px;
+    }
+
+    .home-page .apartment-card .card-img-top {
+        height: 220px;
+    }
 }
 
-.overview-image {
-    width: 100%;
-    height: 390px;
-    object-fit: cover;
-    border-radius: 16px;
-    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.1);
+
+/* HOMEPAGE - SMALL MOBILE */
+
+@media (max-width: 400px) {
+    .home-page .hero-title {
+        font-size: 32px;
+    }
+
+    .home-page .hero-actions .btn {
+        width: 100%;
+    }
+
+    .home-page .hero-features {
+        flex-direction: column;
+    }
 }
 
-.overview-section h3 {
-    color: var(--secondary-color);
-    font-size: 28px;
-    line-height: 1.4;
+
+/* STAFF DASHBOARD - TABLET */
+
+@media (max-width: 1100px) {
+    .staff-dashboard .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-.overview-section p {
-    line-height: 1.8;
+
+/* STAFF DASHBOARD - MOBILE */
+
+@media (max-width: 768px) {
+    .staff-dashboard .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .staff-dashboard .dashboard-header h2 {
+        font-size: 23px;
+    }
+
+    .staff-dashboard .action-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
-.overview-section .btn {
-    border-radius: 8px;
-    padding: 11px 20px;
-    font-weight: 600;
+
+/* STAFF DASHBOARD - SMALL MOBILE */
+
+@media (max-width: 480px) {
+    .staff-dashboard .overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .staff-dashboard .overview-card,
+    .staff-dashboard .action-card {
+        padding: 17px;
+    }
 }
 
-.amenities-heading {
-    margin-top: 75px !important;
-}
 
-.amenities-heading h3 {
-    color: var(--secondary-color);
-    font-size: 27px;
-    font-weight: 750;
-}
 
 
 /* =========================================
-   4. AMENITY CARDS
+   HOME PAGE - APARTMENT CARDS
 ========================================= */
 
-.amenity-card {
-    padding: 28px 20px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background-color: var(--white);
-    text-align: center;
-    transition: all 0.3s ease;
-}
-
-.amenity-card:hover {
-    transform: translateY(-7px);
-    border-color: #bfdbfe;
-    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.1);
-}
-
-.amenity-icon {
-    display: flex;
-    width: 62px;
-    height: 62px;
-    margin: 0 auto 18px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 15px;
-    background-color: #eff6ff;
-    color: var(--primary-color);
-    font-size: 27px;
-}
-
-.amenity-card h5 {
-    margin-bottom: 10px;
-    color: var(--secondary-color);
-    font-size: 17px;
-    font-weight: 700;
-}
-
-.amenity-card p {
-    margin-bottom: 0;
-    color: var(--muted-color);
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-
-/* =========================================
-   5. FEATURED APARTMENTS
-========================================= */
-
-.featured-apartments {
-    padding-top: 85px !important;
-    padding-bottom: 85px !important;
-    background-color: var(--light-bg) !important;
-}
-
-.apartment-card {
+.home-page .apartment-card {
     overflow: hidden;
-    border-radius: 15px;
-    background-color: var(--white);
-    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
-    transition: all 0.3s ease;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.apartment-card:hover {
+.home-page .apartment-card:hover {
     transform: translateY(-7px);
-    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
 }
 
-.apartment-card .card-img-top {
-    width: 100%;
+.home-page .apartment-image-wrapper {
+    position: relative;
     height: 230px;
+    overflow: hidden;
+    background: #eaf0f8;
+}
+
+.home-page .apartment-image-wrapper img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     transition: transform 0.5s ease;
 }
 
-.apartment-card:hover .card-img-top {
-    transform: scale(1.04);
+.home-page .apartment-card:hover .apartment-image-wrapper img {
+    transform: scale(1.06);
 }
 
-.apartment-card .card-body {
-    position: relative;
-    background-color: var(--white);
+.home-page .apartment-status {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #ffffff;
 }
 
-.apartment-card h5 {
-    color: var(--secondary-color);
-    font-size: 19px;
+.home-page .apartment-status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
 }
 
-.apartment-info {
+.home-page .status-available {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.home-page .status-available i {
+    background: #16a34a;
+}
+
+.home-page .status-roommate {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.home-page .status-roommate i {
+    background: #2563eb;
+}
+
+.home-page .status-rented {
+    color: #475569;
+    background: #e2e8f0;
+}
+
+.home-page .status-rented i {
+    background: #64748b;
+}
+
+.home-page .status-maintenance {
+    color: #c2410c;
+    background: #ffedd5;
+}
+
+.home-page .status-maintenance i {
+    background: #ea580c;
+}
+
+.home-page .apartment-code {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.home-page .apartment-info {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 14px;
+}
+
+.home-page .apartment-info span {
+    display: flex;
+    align-items: center;
+}
+
+.home-page .apartment-info i {
+    color: #2563eb;
+    font-size: 16px;
+}
+
+.home-page .apartment-no-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    color: #64748b;
+    background: #eaf0f8;
+}
+
+.home-page .apartment-no-image i {
+    font-size: 45px;
+}
+
+.home-page .apartment-no-image span {
     font-size: 13px;
 }
 
-.apartment-card hr {
-    border-color: var(--border-color);
-    opacity: 1;
+.home-page .apartment-empty {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 50px 20px;
 }
 
-.apartment-card .btn {
-    border-radius: 7px;
+.home-page .apartment-empty > i {
+    font-size: 48px;
+    color: #94a3b8;
+}
+
+/* =========================================
+   HOME PAGE - HERO IMAGE
+========================================= */
+
+.home-page .hero-image-wrapper {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    min-height: 420px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+}
+
+.home-page .hero-image {
+    width: 100%;
+    height: 480px;
+    object-fit: cover;
+}
+
+.home-page .hero-image-caption {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    padding: 17px 20px;
+    border-radius: 14px;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(10px);
+}
+
+.home-page .hero-image-caption small {
+    display: block;
+    margin-top: 5px;
+    color: #e2e8f0;
+}
+
+/* =========================================
+   HOME PAGE - FINAL CTA
+========================================= */
+
+.home-page .home-final-cta {
+    color: #ffffff;
+    background: linear-gradient(120deg, #1e40af, #2563eb);
+}
+
+.home-page .final-cta-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+}
+
+.home-page .final-cta-content span {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #bfdbfe;
+}
+
+.home-page .final-cta-content h2 {
+    max-width: 600px;
+    font-size: 32px;
+    font-weight: 750;
+}
+
+.home-page .final-cta-content p {
+    margin-bottom: 0;
+    color: #dbeafe;
+}
+
+.home-page .final-cta-content .btn {
+    flex-shrink: 0;
+    border-radius: 10px;
     font-weight: 600;
 }
 
-.featured-apartments > .container > .row:first-child {
-    margin-bottom: 35px !important;
-}
-
-
 /* =========================================
-   6. RESPONSIVE
+   RESPONSIVE
 ========================================= */
 
-@media (max-width: 991px) {
-
-    .hero-section {
-        padding: 60px 0;
-    }
-
-    .hero-image {
-        height: 380px;
-    }
-
-    .overview-section,
-    .featured-apartments {
-        padding-top: 65px !important;
-        padding-bottom: 65px !important;
-    }
-
-}
-
 @media (max-width: 767px) {
-
-    .hero-section {
-        padding: 45px 0;
+    .home-page .hero-image-wrapper {
+        min-height: 300px;
     }
 
-    .hero-title {
-        font-size: 36px;
+    .home-page .hero-image {
+        height: 320px;
     }
 
-    .hero-description {
-        font-size: 14px;
+    .home-page .final-cta-content {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    .hero-image {
-        height: 280px;
-    }
-
-    .hero-feature small {
-        font-size: 10px;
-    }
-
-    .section-title {
+    .home-page .final-cta-content h2 {
         font-size: 26px;
     }
 
-    .overview-image {
-        height: 280px;
-    }
-
-    .amenity-card {
-        padding: 22px 12px;
-    }
-
-    .amenity-card h5 {
-        font-size: 15px;
-    }
-
-    .apartment-card .card-img-top {
+    .home-page .apartment-image-wrapper {
         height: 210px;
     }
-
 }
 
-@media (max-width: 400px) {
-
-    .hero-title {
-        font-size: 31px;
-    }
-
-    .hero-section .btn {
-        width: 100%;
-    }
-
+/* Badge tìm người ở ghép */
+.roommate-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 30px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #bfdbfe;
 }
+
+/* =====================================================
+   END OF MAIN STYLESHEET
+===================================================== */

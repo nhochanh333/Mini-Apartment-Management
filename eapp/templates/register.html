@@ -1,140 +1,101 @@
 {% extends 'layout/base.html' %}
 {% block title %}
-Đăng ký tài khoản
+    Đăng ký tài khoản
 {% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 {% endblock %}
 
 {% block content %}
 
-<div class="auth-container">
+    <div class="auth-container">
 
-    <div class="card auth-card border-0 shadow">
+        <div class="card auth-card border-0 shadow">
 
-        <div class="card-body p-4 p-md-5">
+            <div class="card-body p-4 p-md-5">
 
-            <!-- Logo -->
-            <div class="text-center mb-4">
 
-                <i class="bi bi-buildings-fill auth-icon"></i>
-
-                <h3 class="fw-bold mt-3">
-                    Tạo tài khoản
-                </h3>
-
-            </div>
-
-            <!-- Form đăng ký -->
-            <form method="POST"
-                  action="/register">
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Họ và tên
-                    </label>
-
-                    <input type="text"
-                           name="fullname"
-                           class="form-control"
-                           placeholder="Nhập họ và tên"
-                           required>
-
+                <!-- Logo -->
+                <div class="text-center mb-4">
+                    <i class="bi bi-buildings-fill auth-icon"></i>
+                    <h3 class="fw-bold mt-3">Tạo tài khoản</h3>
                 </div>
 
+                {% if err_msg %}
+                    <div class="alert alert-danger">
+                        {{ err_msg }}
+                    </div>
+                {% endif %}
 
-                <div class="mb-3">
+                <!-- Form đăng ký -->
+                <form method="POST" action="/register" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Họ và tên</label>
 
-                    <label class="form-label">
-                        Email
-                    </label>
+                        <input type="text" name="fullname" class="form-control" placeholder="Nhập họ và tên" required>
+                    </div>
 
-                    <input type="email"
-                           name="email"
-                           class="form-control"
-                           placeholder="example@gmail.com"
-                           required>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control"
+                               placeholder="example@gmail.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Tên đăng nhập
+                        </label>
+                        <input type="text" name="username" class="form-control"
+                               placeholder="Nhập tên đăng nhập" required>
+                    </div>
+                    <!-- Số điện thoại -->
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="Nhập số điện thoại" pattern="[0-9]{10,11}" title="Số điện thoại gồm 10-11 chữ số" required>
+                    </div>
 
-                </div>
+                    <!-- Ngày sinh -->
+                    <div class="mb-3">
+                        <label class="form-label">Ngày sinh</label>
+                        <input type="date" name="birthday" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" name="password" class="form-control"
+                               placeholder="Nhập mật khẩu" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Xác nhận mật khẩu</label>
+                        <input type="password" name="confirm_password" class="form-control"
+                               placeholder="Nhập lại mật khẩu" required>
+                    </div>
 
+                    <div class="mb-4">
+                        <input type="file" class="form-control" id="avatar" name="avatar"/>
+                        <label for="avatar">Ảnh đại diện</label>
+                    </div>
 
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Tên đăng nhập
-                    </label>
-
-                    <input type="text"
-                           name="username"
-                           class="form-control"
-                           placeholder="Nhập tên đăng nhập"
-                           required>
-
-                </div>
-
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Mật khẩu
-                    </label>
-
-                    <input type="password"
-                           name="password"
-                           class="form-control"
-                           placeholder="Nhập mật khẩu"
-                           required>
-
-                </div>
-
-
-                <div class="mb-4">
-
-                    <label class="form-label">
-                        Xác nhận mật khẩu
-                    </label>
-
-                    <input type="password"
-                           name="confirm_password"
-                           class="form-control"
-                           placeholder="Nhập lại mật khẩu"
-                           required>
-
-                </div>
-
-
-                <button type="submit"
-                        class="btn btn-primary w-100 py-2">
-
-                    <i class="bi bi-person-plus me-2"></i>
-                    Đăng ký
-
-                </button>
-
-            </form>
-
-
-            <div class="text-center mt-4">
-
+                    <button type="submit"
+                            class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-person-plus me-2">
+                        </i>Đăng ký
+                    </button>
+                </form>
+                <div class="text-center mt-4">
                 <span class="text-secondary">
                     Đã có tài khoản?
                 </span>
+                    <a href="/login"
+                       class="auth-link fw-semibold">
+                        Đăng nhập
+                    </a>
 
-                <a href="/login"
-                   class="auth-link fw-semibold">
-
-                    Đăng nhập
-
-                </a>
+                </div>
 
             </div>
 
         </div>
 
     </div>
-
-</div>
 
 {% endblock %}

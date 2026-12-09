@@ -9,31 +9,55 @@ Danh sách căn hộ
 <div class="container mt-4">
     <h2>Danh sách căn hộ</h2>
 
-<!--lập số page của product-->
+<!-- Lập số trang của căn hộ -->
+{% if total_pages > 1 %}
 <ul class="pagination">
-    {% for i in range(1,page+1) %}
-  <li class="page-item"><a class="page-link" href="/apartments?page={{ i }}">{{ i }}</a></li>
+    {% for i in range(1, total_pages + 1) %}
+        <li class="page-item {% if i == page %}active{% endif %}">
+            <a class="page-link"
+               href="/apartments?page={{ i }}&kw={{ kw or '' }}&room_type={{ selected_room_type or '' }}&status={{ selected_status or '' }}">
+                {{ i }}
+            </a>
+        </li>
     {% endfor %}
 </ul>
+{% endif %}
 
 <!-- Form tìm kiếm và lọc căn hộ -->
 <form method="get" action="/apartments" class="mb-4">
 
     <!-- Tìm kiếm theo mã căn hộ -->
-    <input type="text" name="kw" placeholder="Nhập mã căn hộ...">
+    <input type="text" name="kw" placeholder="Nhập mã căn hộ..."  value="{{ kw or '' }}">
+{#    valueGiúp giữ lại từ khóa đã nhập.#}
 
     <!-- Lọc theo loại phòng -->
     <select name="room_type">
         <option value="">Tất cả loại phòng</option>
         {% for t in room_types %}
-            <option value="{{ t }}">{{ t }}</option>
+            <option value="{{ t.value }}"
+                {% if selected_room_type == t.value %}selected{% endif %}>
+{# if... Giúp giữ lại loại phòng đã chọn.#}
+{#sau khi tìm kiếm, kết quả có thể vẫn đúng nhưng ô tìm kiếm và bộ lọc sẽ trở về trạng thái ban đầu#}
+                {{ t.value }}
+            </option>
         {% endfor %}
     </select>
     <!-- Lọc theo trạng thái -->
     <select name="status">
         <option value="">Tất cả trạng thái</option>
         {% for s in statuses %}
-            <option value="{{ s }}">{{ s }}</option>
+            <option value="{{ s.value }}"
+                {% if selected_status == s.value %}selected{% endif %}>
+                 {% if s.value == 'AVAILABLE' %}
+                    Còn trống
+                {% elif s.value == 'RENTED' %}
+                    Đang thuê
+                {% elif s.value == 'MAINTENANCE' %}
+                    Bảo trì
+                {% elif s.value == 'LOOKING_FOR_ROOMMATE' %}
+                    Tìm người ở ghép
+                {% endif %}
+            </option>
         {% endfor %}
     </select>
 
@@ -61,14 +85,16 @@ Danh sách căn hộ
                         <h4 class="card-title">Căn hộ {{ p.code }}</h4>
                         <p class="card-text">Diện tích: {{ p.area }} m²</p>
                         <p class="card-text">Tầng: {{ p.floor }}</p>
-                        <p class="card-text">Loại phòng: {{ p.room_type }}</p>
+                        <p class="card-text">Loại phòng: {{ p.room_type.value }}</p>
                         <p class="card-text">Giá thuê: {{ "{:,.0f}".format(p.rent_price) }} VNĐ/tháng</p>
 
                         <p class="card-text">
-                            {% if p.status == 'AVAILABLE' %}
+                            {% if p.status.value == 'AVAILABLE' %}
                             <span class="badge bg-success">Còn trống</span>
-                            {% elif p.status == 'RENTED' %}
+                            {% elif p.status.value == 'RENTED' %}
                             <span class="badge bg-danger">Đang thuê</span>
+                            {% elif p.status.value == 'LOOKING_FOR_ROOMMATE' %}
+                            <span class="badge roommate-badge">Tìm người ở ghép</span>
                             {% else %}
                             <span class="badge bg-warning text-dark">Bảo trì</span>
                             {% endif %}

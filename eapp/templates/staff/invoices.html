@@ -1,0 +1,391 @@
+
+{% extends 'staff/base.html' %}
+
+{% block title %}Quản lý hóa đơn{% endblock %}
+
+{% block staff_content %}
+<div class="container-fluid py-4">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Quản lý hóa đơn</h2>
+        <p class="text-muted mb-0">
+            Theo dõi, tạo mới và quản lý hóa đơn thanh toán căn hộ
+        </p>
+    </div>
+
+    <!-- THÔNG BÁO -->
+    {% if err_msg %}
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        {{ err_msg }}
+    </div>
+    {% endif %}
+
+    {% if success_msg %}
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>
+        {{ success_msg }}
+    </div>
+    {% endif %}
+
+
+    <!-- FORM THÊM / CẬP NHẬT HÓA ĐƠN -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                {% if edit_invoice %}
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Cập nhật hóa đơn
+                {% else %}
+                    <i class="bi bi-receipt-cutoff me-2"></i>
+                    Tạo hóa đơn mới
+                {% endif %}
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST" action="/staff/invoices">
+
+                <!-- ID hóa đơn: có giá trị khi cập nhật -->
+                <input type="hidden"
+                       name="id"
+                       value="{{ edit_invoice.id if edit_invoice else '' }}">
+
+                <div class="row g-3">
+
+                    <!-- HỢP ĐỒNG -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Hợp đồng
+                        </label>
+
+                        <select name="contract_id"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- Chọn hợp đồng --</option>
+
+                            {% for contract in contracts %}
+                            <option value="{{ contract.id }}"
+                                {% if edit_invoice and edit_invoice.contract_id == contract.id %}
+                                    selected
+                                {% endif %}>
+
+                                HD{{ '%04d'|format(contract.id) }}
+                                - {{ contract.apartment.code }}
+                                - {{ contract.tenant.fullname }}
+
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- THÁNG HÓA ĐƠN -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Tháng hóa đơn
+                        </label>
+
+                        <input type="month"
+                               name="month"
+                               class="form-control"
+                               value="{{ edit_invoice.month.strftime('%Y-%m') if edit_invoice else '' }}"
+                               required>
+                    </div>
+
+                    <!-- CHỈ SỐ ĐIỆN -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Số điện tiêu thụ (kWh)
+                        </label>
+
+                        <input type="number"
+                               name="electric_usage"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               placeholder="Nhập số điện tiêu thụ"
+                               value="{{ edit_invoice.electric_usage if edit_invoice else '' }}"
+                               required>
+                    </div>
+
+                    <!-- CHỈ SỐ NƯỚC -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Số nước tiêu thụ (m³)
+                        </label>
+
+                        <input type="number"
+                               name="water_usage"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               placeholder="Nhập số nước tiêu thụ"
+                               value="{{ edit_invoice.water_usage if edit_invoice else '' }}"
+                               required>
+                    </div>
+
+                    <!-- HẠN THANH TOÁN -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Hạn thanh toán
+                        </label>
+
+                        <input type="date"
+                               name="due_date"
+                               class="form-control"
+                               value="{{ edit_invoice.due_date.strftime('%Y-%m-%d') if edit_invoice and edit_invoice.due_date else '' }}">
+                    </div>
+
+                </div>
+
+                <!-- THÔNG TIN TÍNH TIỀN -->
+                <div class="alert alert-info mt-3 mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Tiền thuê, tiền điện, tiền nước và phí dịch vụ
+                    sẽ được hệ thống tự động tính theo hợp đồng
+                    và các quy định do Manager thiết lập.
+                </div>
+
+                <!-- NÚT THAO TÁC -->
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if edit_invoice %}
+                            <i class="bi bi-check-circle me-1"></i>
+                            Cập nhật hóa đơn
+                        {% else %}
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Tạo hóa đơn
+                        {% endif %}
+                    </button>
+
+                    {% if edit_invoice %}
+                    <a href="/staff/invoices"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Hủy
+                    </a>
+                    {% endif %}
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <!-- TÌM KIẾM VÀ LỌC -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET"
+                  action="/staff/invoices"
+                  class="row g-3 align-items-end">
+
+                <!-- TỪ KHÓA -->
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold">
+                        Tìm kiếm hóa đơn
+                    </label>
+
+                    <input type="text"
+                           name="kw"
+                           class="form-control"
+                           placeholder="Tên người thuê hoặc mã căn hộ..."
+                           value="{{ kw }}">
+                </div>
+
+                <!-- TRẠNG THÁI -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        Trạng thái thanh toán
+                    </label>
+
+                    <select name="status" class="form-select">
+
+                        <option value="">Tất cả trạng thái</option>
+
+                        {% for st in payment_statuses %}
+                        <option value="{{ st.name }}"
+                            {% if selected_status == st.name %}
+                                selected
+                            {% endif %}>
+
+                            {% if st.name == 'UNPAID' %}
+                                Chưa thanh toán
+                            {% elif st.name == 'PARTIALLY_PAID' %}
+                                Thanh toán một phần
+                            {% elif st.name == 'PAID' %}
+                                Đã thanh toán
+                            {% endif %}
+
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <!-- NÚT -->
+                <div class="col-md-3 d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>
+                        Tìm kiếm
+                    </button>
+
+                    <a href="/staff/invoices"
+                       class="btn btn-outline-secondary">
+                        Đặt lại
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <!-- DANH SÁCH HÓA ĐƠN -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-receipt me-2"></i>
+                Danh sách hóa đơn
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã HĐ</th>
+                            <th>Người thuê</th>
+                            <th>Căn hộ</th>
+                            <th>Tháng</th>
+                            <th>Tiền thuê</th>
+                            <th>Tiền điện</th>
+                            <th>Tiền nước</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for invoice in invoices %}
+                        <tr>
+
+                            <!-- MÃ HÓA ĐƠN -->
+                            <td class="fw-semibold">
+                                HD{{ '%04d'|format(invoice.id) }}
+                            </td>
+
+                            <!-- NGƯỜI THUÊ -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ invoice.contract.tenant.fullname }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ invoice.contract.tenant.username }}
+                                </small>
+                            </td>
+
+                            <!-- CĂN HỘ -->
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ invoice.contract.apartment.code }}
+                                </span>
+                            </td>
+
+                            <!-- THÁNG -->
+                            <td>
+                                {{ invoice.month.strftime('%m/%Y') }}
+                            </td>
+
+                            <!-- TIỀN THUÊ -->
+                            <td>
+                                {{ "{:,.0f}".format(invoice.rent_fee) }} VNĐ
+                            </td>
+
+                            <!-- TIỀN ĐIỆN -->
+                            <td>
+                                {{ "{:,.0f}".format(invoice.electric_fee) }} VNĐ
+                            </td>
+
+                            <!-- TIỀN NƯỚC -->
+                            <td>
+                                {{ "{:,.0f}".format(invoice.water_fee) }} VNĐ
+                            </td>
+
+                            <!-- TỔNG TIỀN -->
+                            <td class="fw-bold text-primary">
+                                {{ "{:,.0f}".format(invoice.total_amount) }} VNĐ
+                            </td>
+
+                            <!-- TRẠNG THÁI -->
+                            <td>
+
+                                {% if invoice.status.name == 'PAID' %}
+                                    <span class="badge bg-success">
+                                        Đã thanh toán
+                                    </span>
+
+                                {% elif invoice.status.name == 'PARTIALLY_PAID' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Thanh toán một phần
+                                    </span>
+
+                                {% elif invoice.status.name == 'UNPAID' %}
+                                    <span class="badge bg-danger">
+                                        Chưa thanh toán
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- THAO TÁC -->
+                            <td class="text-center">
+
+                                <!-- SỬA -->
+                                {% if invoice.status.name != 'PAID' %}
+                                <a href="/staff/invoices?edit={{ invoice.id }}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Sửa hóa đơn">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="10"
+                                class="text-center text-muted py-4">
+                                Không tìm thấy hóa đơn nào.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

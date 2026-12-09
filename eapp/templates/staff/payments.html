@@ -1,0 +1,374 @@
+
+{% extends 'staff/base.html' %}
+
+{% block title %}Quản lý thanh toán{% endblock %}
+
+{% block staff_content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Tiêu đề trang -->
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">
+            <i class="bi bi-credit-card text-primary"></i>
+            Quản lý thanh toán
+        </h3>
+        <p class="text-muted mb-0">
+            Theo dõi và ghi nhận các giao dịch thanh toán của khách thuê.
+        </p>
+    </div>
+
+    <!-- Thông báo -->
+    {% if err_msg %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        {{ err_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    {% if success_msg %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        {{ success_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+
+    <!-- FORM GHI NHẬN THANH TOÁN -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-plus-circle text-primary me-2"></i>
+                Ghi nhận thanh toán
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST" action="/staff/payments">
+
+                <div class="row g-3">
+
+                    <!-- Hóa đơn -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Hóa đơn <span class="text-danger">*</span>
+                        </label>
+
+                        <select name="invoice_id"
+                                class="form-select"
+                                required>
+                            <option value="">-- Chọn hóa đơn --</option>
+
+                            {% for invoice in unpaid_invoices %}
+                            <option value="{{ invoice.id }}">
+                                HD #{{ invoice.id }}
+                                - {{ invoice.contract.tenant.fullname }}
+                                - Căn {{ invoice.contract.apartment.code }}
+                                - Còn nợ:
+                                {{ "{:,.0f}".format(
+                                    dao_remaining(invoice.id)
+                                ) }} VNĐ
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        {% if not unpaid_invoices %}
+                        <small class="text-muted">
+                            Hiện không có hóa đơn nào còn công nợ.
+                        </small>
+                        {% endif %}
+                    </div>
+
+
+                    <!-- Số tiền -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Số tiền thanh toán (VNĐ)
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="number"
+                               name="amount"
+                               class="form-control"
+                               min="1"
+                               step="1"
+                               placeholder="Nhập số tiền khách thanh toán"
+                               required>
+                    </div>
+
+
+                    <!-- Phương thức -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Phương thức thanh toán
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <select name="method"
+                                class="form-select"
+                                required>
+                            <option value="BANK_TRANSFER">
+                                Chuyển khoản
+                            </option>
+                            <option value="CASH">
+                                Tiền mặt
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <!-- Ghi chú -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Ghi chú
+                        </label>
+
+                        <input type="text"
+                               name="note"
+                               class="form-control"
+                               placeholder="Nhập ghi chú nếu có">
+                    </div>
+
+                </div>
+
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <button type="reset"
+                            class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Làm mới
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            {% if not unpaid_invoices %}disabled{% endif %}>
+                        <i class="bi bi-check-circle me-1"></i>
+                        Ghi nhận thanh toán
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- TÌM KIẾM VÀ LỌC -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="GET" action="/staff/payments">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- Tìm kiếm -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Tìm kiếm
+                        </label>
+
+                        <input type="text"
+                               name="kw"
+                               class="form-control"
+                               value="{{ kw }}"
+                               placeholder="Tên người thuê hoặc mã căn hộ...">
+                    </div>
+
+
+                    <!-- Phương thức -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Phương thức thanh toán
+                        </label>
+
+                        <select name="method" class="form-select">
+                            <option value="">Tất cả phương thức</option>
+
+                            <option value="BANK_TRANSFER"
+                                {% if selected_method == 'BANK_TRANSFER' %}
+                                    selected
+                                {% endif %}>
+                                Chuyển khoản
+                            </option>
+
+                            <option value="CASH"
+                                {% if selected_method == 'CASH' %}
+                                    selected
+                                {% endif %}>
+                                Tiền mặt
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <!-- Buttons -->
+                    <div class="col-md-2 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary flex-fill">
+                            <i class="bi bi-search"></i>
+                            Lọc
+                        </button>
+
+                        <a href="/staff/payments"
+                           class="btn btn-outline-secondary"
+                           title="Làm mới bộ lọc">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- DANH SÁCH THANH TOÁN -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-receipt text-primary me-2"></i>
+                Lịch sử thanh toán
+            </h5>
+
+            <span class="badge bg-primary">
+                {{ payments|length }} giao dịch
+            </span>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center">Mã GD</th>
+                            <th>Người thuê</th>
+                            <th>Căn hộ</th>
+                            <th>Kỳ hóa đơn</th>
+                            <th>Số tiền</th>
+                            <th>Phương thức</th>
+                            <th>Ngày thanh toán</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for payment in payments %}
+
+                        <tr>
+
+                            <!-- Mã giao dịch -->
+                            <td class="text-center fw-semibold">
+                                #{{ payment.id }}
+                            </td>
+
+
+                            <!-- Người thuê -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ payment.invoice.contract.tenant.fullname }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ payment.invoice.contract.tenant.username }}
+                                </small>
+                            </td>
+
+
+                            <!-- Căn hộ -->
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ payment.invoice.contract.apartment.code }}
+                                </span>
+                            </td>
+
+
+                            <!-- Kỳ hóa đơn -->
+                            <td>
+                                {{ payment.invoice.month.strftime('%m/%Y') }}
+                            </td>
+
+
+                            <!-- Số tiền -->
+                            <td class="fw-semibold text-success">
+                                {{ "{:,.0f}".format(payment.amount) }} VNĐ
+                            </td>
+
+
+                            <!-- Phương thức -->
+                            <td>
+                                {% if payment.method == 'BANK_TRANSFER' %}
+                                    <span class="badge bg-primary-subtle text-primary">
+                                        <i class="bi bi-bank me-1"></i>
+                                        Chuyển khoản
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        <i class="bi bi-cash me-1"></i>
+                                        Tiền mặt
+                                    </span>
+                                {% endif %}
+                            </td>
+
+
+                            <!-- Ngày thanh toán -->
+                            <td>
+                                {{ payment.paid_at.strftime('%d/%m/%Y %H:%M') }}
+                            </td>
+
+
+                            <!-- Ghi chú -->
+                            <td>
+                                {{ payment.note or '-' }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+
+                                <i class="bi bi-receipt display-5 text-muted"></i>
+
+                                <p class="text-muted mt-2 mb-0">
+                                    Chưa có giao dịch thanh toán nào.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

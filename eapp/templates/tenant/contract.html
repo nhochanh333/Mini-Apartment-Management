@@ -1,0 +1,221 @@
+
+{% extends 'layout/base.html' %}
+
+{% block title %}Hợp đồng và căn hộ của tôi{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Hợp đồng và căn hộ của tôi</h3>
+        <p class="text-muted mb-0">
+            Xem thông tin hợp đồng thuê và căn hộ của bạn.
+        </p>
+    </div>
+
+    {% for contract in contracts %}
+
+        <!-- TRẠNG THÁI HỢP ĐỒNG -->
+        <div class="alert
+            {% if contract.status.name == 'ACTIVE' %}
+                alert-success
+            {% elif contract.status.name == 'EXPIRED' %}
+                alert-secondary
+            {% else %}
+                alert-danger
+            {% endif %}
+            d-flex align-items-center mb-4">
+
+            <i class="bi bi-file-earmark-check-fill fs-4 me-3"></i>
+
+            <div>
+                <strong>
+                    {% if contract.status.name == 'ACTIVE' %}
+                        Hợp đồng đang có hiệu lực
+                    {% elif contract.status.name == 'EXPIRED' %}
+                        Hợp đồng đã hết hạn
+                    {% else %}
+                        Hợp đồng đã bị hủy
+                    {% endif %}
+                </strong>
+
+                <div class="small">
+                    Mã hợp đồng: HD{{ '%04d'|format(contract.id) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+
+            <!-- THÔNG TIN HỢP ĐỒNG -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-file-earmark-text text-primary me-2"></i>
+                            Chi tiết hợp đồng
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Mã hợp đồng</small>
+                                <div class="fw-semibold">
+                                    HD{{ '%04d'|format(contract.id) }}
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Người thuê</small>
+                                <div class="fw-semibold">
+                                    {{ contract.tenant.fullname }}
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Ngày bắt đầu</small>
+                                <div class="fw-semibold">
+                                    {{ contract.start_date.strftime('%d/%m/%Y') }}
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Ngày kết thúc</small>
+                                <div class="fw-semibold">
+                                    {{ contract.end_date.strftime('%d/%m/%Y') }}
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Thời hạn thuê</small>
+                                <div class="fw-semibold">
+                                    {{ contract.rental_period }} tháng
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Số người ở</small>
+                                <div class="fw-semibold">
+                                    {{ contract.member_count }} người
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Giá thuê mỗi tháng</small>
+                                <div class="fw-semibold text-primary">
+                                    {{ "{:,.0f}".format(contract.rent_price) }} VNĐ
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted">Tiền đặt cọc</small>
+                                <div class="fw-semibold">
+                                    {{ "{:,.0f}".format(contract.deposit) }} VNĐ
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THÔNG TIN CĂN HỘ -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-building text-success me-2"></i>
+                            Căn hộ của tôi
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <!-- HÌNH ẢNH VÀ MÃ CĂN HỘ -->
+                        <div class="mb-4">
+
+                            {% if contract.apartment.image %}
+                                <img src="{{ contract.apartment.image }}"
+                                     alt="Hình ảnh căn hộ {{ contract.apartment.code }}"
+                                     class="w-100 rounded"
+                                     style="height: auto; object-fit: contain;">
+                            {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                     style="height: 230px;">
+                                    <div class="text-center text-muted">
+                                        <i class="bi bi-image display-3"></i>
+                                        <p class="mb-0 mt-2">
+                                            Chưa có hình ảnh căn hộ
+                                        </p>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="text-center mt-3">
+                                <h3 class="fw-bold text-dark mb-1">
+                                    {{ contract.apartment.code }}
+                                </h3>
+                                <span class="text-muted">Mã căn hộ</span>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Tầng</span>
+                            <strong>{{ contract.apartment.floor }}</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Diện tích</span>
+                            <strong>{{ contract.apartment.area }} m²</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Loại phòng</span>
+                            <strong>
+                                {{ contract.apartment.room_type.value
+                                if contract.apartment.room_type.value is defined
+                                else contract.apartment.room_type }}
+                            </strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Số người đang thuê theo hợp đồng</span>
+                            <strong>{{ contract.member_count }} người</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">Sức chứa tối đa</span>
+                            <strong>{{ contract.apartment.max_occupants }} người</strong>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <!-- CHƯA CÓ HỢP ĐỒNG -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-file-earmark-x display-3 text-muted"></i>
+                <h5 class="fw-bold mt-3">
+                    Bạn chưa có hợp đồng nào
+                </h5>
+                <p class="text-muted mb-0">
+                    Vui lòng liên hệ quản lý để được hỗ trợ.
+                </p>
+            </div>
+        </div>
+
+    {% endfor %}
+
+</div>
+{% endblock %}

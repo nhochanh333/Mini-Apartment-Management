@@ -1,0 +1,179 @@
+
+{% extends 'layout/base.html' %}
+
+{% block title %}Hóa đơn của tôi{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Hóa đơn của tôi</h3>
+        <p class="text-muted mb-0">
+            Theo dõi chi phí thuê căn hộ và tình trạng thanh toán.
+        </p>
+    </div>
+
+    <!-- THỐNG KÊ -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">
+                                Hóa đơn còn nợ
+                            </p>
+                            <h3 class="fw-bold mb-0">
+                                {{ unpaid_count }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-receipt fs-1 text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">
+                                Tổng tiền còn phải thanh toán
+                            </p>
+                            <h3 class="fw-bold text-danger mb-0">
+                                {{ "{:,.0f}".format(unpaid_total) }} VNĐ
+                            </h3>
+                        </div>
+                        <i class="bi bi-wallet2 fs-1 text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DANH SÁCH HÓA ĐƠN -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-receipt me-2 text-primary"></i>
+                Danh sách hóa đơn
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã hóa đơn</th>
+                            <th>Kỳ thanh toán</th>
+                            <th>Căn hộ</th>
+                            <th>Tổng tiền</th>
+                            <th>Đã thanh toán</th>
+                            <th>Còn nợ</th>
+                            <th>Hạn thanh toán</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for invoice in invoices %}
+
+                        {% set remaining = invoice_remaining[invoice.id] %}
+                        {% set paid = invoice.total_amount - remaining %}
+
+                        <tr>
+
+                            <!-- MÃ HÓA ĐƠN -->
+                            <td class="fw-semibold">
+                                HD{{ '%04d'|format(invoice.id) }}
+                            </td>
+
+                            <!-- KỲ THANH TOÁN -->
+                            <td>
+                                {{ invoice.month.strftime('%m/%Y') }}
+                            </td>
+
+                            <!-- CĂN HỘ -->
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ invoice.contract.apartment.code }}
+                                </span>
+                            </td>
+
+                            <!-- TỔNG TIỀN -->
+                            <td class="fw-semibold">
+                                {{ "{:,.0f}".format(invoice.total_amount) }} VNĐ
+                            </td>
+
+                            <!-- ĐÃ THANH TOÁN -->
+                            <td class="text-success">
+                                {{ "{:,.0f}".format(paid) }} VNĐ
+                            </td>
+
+                            <!-- CÒN NỢ -->
+                            <td class="fw-semibold {% if remaining > 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ "{:,.0f}".format(remaining) }} VNĐ
+                            </td>
+
+                            <!-- HẠN THANH TOÁN -->
+                            <td>
+                                {{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else 'Chưa có' }}
+                            </td>
+
+                            <!-- TRẠNG THÁI -->
+                            <td>
+                                {% if invoice.status.name == 'PAID' %}
+                                    <span class="badge bg-success">
+                                        Đã thanh toán
+                                    </span>
+
+                                {% elif invoice.status.name == 'PARTIALLY_PAID' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Thanh toán một phần
+                                    </span>
+
+                                {% elif invoice.status.name == 'UNPAID' %}
+                                    <span class="badge bg-danger">
+                                        Chưa thanh toán
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="bi bi-receipt display-4 text-muted"></i>
+                                <h6 class="fw-bold mt-3">
+                                    Chưa có hóa đơn
+                                </h6>
+                                <p class="text-muted mb-0">
+                                    Hóa đơn của bạn sẽ hiển thị tại đây.
+                                </p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

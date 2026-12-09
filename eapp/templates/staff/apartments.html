@@ -1,0 +1,399 @@
+
+{% extends 'staff/base.html' %}
+
+{% block title %}Quản lý căn hộ{% endblock %}
+
+{% block staff_content %}
+<div class="container-fluid py-4">
+
+    <!-- Tiêu đề trang -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Quản lý căn hộ</h2>
+            <p class="text-muted mb-0">
+                Theo dõi và quản lý danh sách căn hộ
+            </p>
+        </div>
+    </div>
+
+    <!-- FORM THÊM / CẬP NHẬT -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                {% if edit_apartment %}
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Cập nhật căn hộ
+                {% else %}
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Thêm căn hộ mới
+                {% endif %}
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <form method="POST"
+                  action="{{ url_for('staff_apartments') }}">
+
+                <input type="hidden"
+                       name="id"
+                       value="{{ edit_apartment.id if edit_apartment else '' }}">
+
+                <div class="row g-3">
+
+                    <!-- Mã căn -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            Mã căn hộ
+                        </label>
+                        <input type="text"
+                               name="code"
+                               class="form-control"
+                               placeholder="Ví dụ: A101"
+                               value="{{ edit_apartment.code if edit_apartment else '' }}"
+                               required>
+                    </div>
+
+                    <!-- Tầng -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            Tầng
+                        </label>
+                        <input type="number"
+                               name="floor"
+                               class="form-control"
+                               min="1"
+                               value="{{ edit_apartment.floor if edit_apartment else '' }}"
+                               required>
+                    </div>
+
+                    <!-- Diện tích -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            Diện tích (m²)
+                        </label>
+                        <input type="number"
+                               name="area"
+                               class="form-control"
+                               min="1"
+                               step="0.1"
+                               value="{{ edit_apartment.area if edit_apartment else '' }}"
+                               required>
+                    </div>
+
+                    <!-- Giá thuê -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            Giá thuê (VNĐ)
+                        </label>
+                        <input type="number"
+                               name="rent_price"
+                               class="form-control"
+                               min="0"
+                               value="{{ edit_apartment.rent_price if edit_apartment else '' }}"
+                               required>
+                    </div>
+
+                    <!-- Loại phòng -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Loại phòng
+                        </label>
+                        <select name="room_type"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- Chọn loại phòng --</option>
+
+                            {% for rt in all_room_types %}
+                            <option value="{{ rt.name }}"
+                                {% if edit_apartment and edit_apartment.room_type == rt %}
+                                    selected
+                                {% endif %}>
+                                {{ rt.value }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- Tình trạng -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Tình trạng
+                        </label>
+                        <select name="status"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- Chọn tình trạng --</option>
+
+                            {% for st in all_statuses %}
+                            <option value="{{ st.name }}"
+                                {% if edit_apartment and edit_apartment.status == st %}
+                                    selected
+                                {% endif %}>
+                                {{ st.value }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- Số người tối đa -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Số người tối đa
+                        </label>
+                        <input type="number"
+                               name="max_occupants"
+                               class="form-control"
+                               min="1"
+                               max="4"
+                               value="{{ edit_apartment.max_occupants if edit_apartment else 4 }}"
+                               required>
+                    </div>
+
+                    <!-- Mô tả -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Mô tả
+                        </label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Nhập mô tả căn hộ...">{{ edit_apartment.description if edit_apartment else '' }}</textarea>
+                    </div>
+
+                    <!-- Hình ảnh -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Đường dẫn hình ảnh
+                        </label>
+                        <input type="text"
+                               name="image"
+                               class="form-control"
+                               placeholder="https://example.com/image.jpg"
+                               value="{{ edit_apartment.image if edit_apartment else '' }}">
+                    </div>
+
+                </div>
+
+                <!-- Nút thao tác -->
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if edit_apartment %}
+                            <i class="bi bi-check-circle me-1"></i>
+                            Cập nhật căn hộ
+                        {% else %}
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Thêm căn hộ
+                        {% endif %}
+                    </button>
+
+                    {% if edit_apartment %}
+                    <a href="{{ url_for('staff_apartments') }}"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Hủy
+                    </a>
+                    {% endif %}
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <!-- BỘ LỌC CĂN HỘ -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET"
+                  action="{{ url_for('staff_apartments') }}"
+                  class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        Tìm kiếm mã căn
+                    </label>
+                    <input type="text"
+                           name="kw"
+                           class="form-control"
+                           placeholder="Nhập mã căn..."
+                           value="{{ kw }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        Loại phòng
+                    </label>
+                    <select name="room_type" class="form-select">
+                        <option value="">Tất cả loại phòng</option>
+
+                        {% for rt in room_types %}
+                        <option value="{{ rt.name }}"
+                            {% if selected_room_type == rt.name %}
+                                selected
+                            {% endif %}>
+                            {{ rt.value }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        Tình trạng
+                    </label>
+                    <select name="status" class="form-select">
+                        <option value="">Tất cả tình trạng</option>
+
+                        {% for st in statuses %}
+                        <option value="{{ st.name }}"
+                            {% if selected_status == st.name %}
+                                selected
+                            {% endif %}>
+                            {{ st.value }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i>
+                        Tìm
+                    </button>
+
+                    <a href="{{ url_for('staff_apartments') }}"
+                       class="btn btn-outline-secondary">
+                        Đặt lại
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- DANH SÁCH CĂN HỘ -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-building me-2"></i>
+                Danh sách căn hộ
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã căn</th>
+                            <th>Tầng</th>
+                            <th>Diện tích</th>
+                            <th>Loại phòng</th>
+                            <th>Giá thuê</th>
+                            <th>Số người tối đa</th>
+                            <th>Tình trạng</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for a in apartments %}
+                        <tr>
+
+                            <td class="fw-semibold">
+                                {{ a.code }}
+                            </td>
+
+                            <td>{{ a.floor }}</td>
+
+                            <td>{{ a.area }} m²</td>
+
+                            <td>{{ a.room_type.value }}</td>
+
+                            <td>
+                                {{ "{:,.0f}".format(a.rent_price) }} VNĐ
+                            </td>
+
+                            <td>{{ a.max_occupants }} người</td>
+
+                            <td>
+                                {% if a.status.name == 'AVAILABLE' %}
+                                    <span class="badge bg-success">
+                                        Còn trống
+                                    </span>
+
+                                {% elif a.status.name == 'RENTED' %}
+                                    <span class="badge bg-primary">
+                                        Đang thuê
+                                    </span>
+
+                                {% elif a.status.name == 'MAINTENANCE' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Bảo trì
+                                    </span>
+
+                                {% elif a.status.name == 'LOOKING_FOR_ROOMMATE' %}
+                                    <span class="badge bg-info text-dark">
+                                        Tìm người ở ghép
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+
+                                <!-- Sửa -->
+                                <a href="{{ url_for('staff_apartments', edit=a.id) }}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Sửa căn hộ">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <!-- Xóa -->
+                                <a href="{{ url_for('staff_apartments', delete=a.id) }}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   title="Xóa căn hộ"
+                                   onclick="return confirmDelete('{{ a.code }}')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-4">
+                                Không tìm thấy căn hộ nào.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="/static/js/staff.js"></script>
+{% endblock %}

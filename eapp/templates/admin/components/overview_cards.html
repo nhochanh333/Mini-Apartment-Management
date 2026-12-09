@@ -1,0 +1,69 @@
+
+<div class="row">
+    <div class="col-5">
+        <table class="table">
+            <tr>
+                <th>Tình trạng căn hộ</th>
+                <th>Số lượng</th>
+            </tr>
+
+            {% for s in stats %}
+            <tr>
+                <td>
+                    {% if s[0].name == 'AVAILABLE' %}
+                        Còn trống
+                    {% elif s[0].name == 'RENTED' %}
+                        Đang thuê
+                    {% elif s[0].name == 'MAINTENANCE' %}
+                        Đang bảo trì
+                    {% elif s[0].name == 'LOOKING_FOR_ROOMMATE' %}
+                        Tìm người ở ghép
+                    {% endif %}
+                </td>
+                <td>{{ s[1] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="col-7">
+        <canvas id="myChart"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+window.onload = function () {
+    const ctx = document.getElementById('myChart');
+
+    const data = [];
+    const labels = [];
+
+    {% for s in stats %}
+        data.push({{ s[1] }});
+
+        {% if s[0].name == 'AVAILABLE' %}
+            labels.push('Còn trống');
+        {% elif s[0].name == 'RENTED' %}
+            labels.push('Đang thuê');
+        {% elif s[0].name == 'MAINTENANCE' %}
+            labels.push('Đang bảo trì');
+        {% elif s[0].name == 'LOOKING_FOR_ROOMMATE' %}
+            labels.push('Tìm người ở ghép');
+        {% endif %}
+    {% endfor %}
+
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Số lượng căn hộ',
+                data: data,
+                borderWidth: 1
+            }]
+        }
+    });
+}
+</script>

@@ -1,0 +1,23 @@
+
+{% extends 'layout/base.html' %}
+
+{% block extra_css %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Navbar riêng của Staff -->
+    {% include 'staff/nav_component/navbar.html' %}
+
+    <!-- Nội dung từng chức năng -->
+    {% block staff_content %}
+    {% endblock %}
+
+</div>
+
+{% endblock %}

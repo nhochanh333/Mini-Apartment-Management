@@ -1,0 +1,71 @@
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border rounded shadow-sm mb-4">
+
+    <div class="container-fluid">
+
+        <a class="navbar-brand fw-bold text-primary" href="/staff">
+            <i class="bi bi-grid-fill me-2"></i>
+            STAFF MANAGEMENT
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#staffNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="staffNavbar">
+
+            <ul class="navbar-nav me-auto">
+
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/staff' %}active fw-semibold text-primary{% endif %}"
+                       href="/staff">
+                        <i class="bi bi-speedometer2 me-1"></i>
+                        Tổng quan
+                    </a>
+                </li>
+
+                <!-- Apartments -->
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/staff/apartments') %}active fw-semibold text-primary{% endif %}"
+                       href="/staff/apartments">
+                        <i class="bi bi-buildings me-1"></i>
+                        Quản lý căn hộ
+                    </a>
+                </li>
+
+                <!-- Contracts: thêm khi đã tạo route -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/staff/contracts">
+                        <i class="bi bi-file-earmark-text me-1"></i>
+                        Quản lý hợp đồng
+                    </a>
+                </li>
+
+                <!-- Payments: thêm khi đã tạo route -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/staff/invoices">
+                        <i class="bi bi-receipt me-1"></i>
+                        Quản lý hóa đơn
+                    </a>
+                </li>
+            <li class="nav-item">
+                    <a class="nav-link" href="/staff/payments">
+                        <i class="bi bi-receipt me-1"></i>
+                        Quản lý thanh toán
+                    </a>
+                </li>
+
+            </ul>
+
+            <span class="navbar-text text-muted">
+                <i class="bi bi-person-circle me-1"></i>
+                {{ current_user.username }}
+            </span>
+
+        </div>
+    </div>
+</nav>

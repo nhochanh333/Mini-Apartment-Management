@@ -1,0 +1,433 @@
+
+{% extends 'staff/base.html' %}
+
+{% block title %}Quản lý hợp đồng{% endblock %}
+
+{% block staff_content %}
+<div class="container-fluid py-4">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Quản lý hợp đồng</h2>
+        <p class="text-muted mb-0">
+            Theo dõi, tạo mới và quản lý hợp đồng thuê căn hộ
+        </p>
+    </div>
+
+{% if err_msg %}
+<div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    {{ err_msg }}
+</div>
+{% endif %}
+{% if success_msg %}
+<div class="alert alert-success">
+    {{ success_msg }}
+</div>
+{% endif %}
+
+    <!-- FORM THÊM / CẬP NHẬT HỢP ĐỒNG -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                {% if edit_contract %}
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Cập nhật hợp đồng
+                {% else %}
+                    <i class="bi bi-file-earmark-plus me-2"></i>
+                    Tạo hợp đồng mới
+                {% endif %}
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="/staff/contracts">
+
+                <!-- ID hợp đồng: có giá trị khi cập nhật -->
+                <input type="hidden"
+                       name="id"
+                       value="{{ edit_contract.id if edit_contract else '' }}">
+
+                <div class="row g-3">
+
+                    <!-- NGƯỜI THUÊ -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Người thuê
+                        </label>
+
+                        <select name="tenant_id"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- Chọn người thuê --</option>
+
+                            {% for tenant in tenants %}
+                            <option value="{{ tenant.id }}"
+                                {% if edit_contract and edit_contract.tenant_id == tenant.id %}
+                                    selected
+                                {% endif %}>
+                                {{ tenant.fullname }} - {{ tenant.username }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- CĂN HỘ -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Căn hộ
+                        </label>
+
+                        <select name="apartment_id"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- Chọn căn hộ --</option>
+
+                            {% for apartment in apartments %}
+                            <option value="{{ apartment.id }}"
+                                {% if edit_contract and edit_contract.apartment_id == apartment.id %}
+                                    selected
+                                {% endif %}>
+                                {{ apartment.code }}
+                                - {{ apartment.room_type.value }}
+                                - {{ "{:,.0f}".format(apartment.rent_price) }} VNĐ
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- NGÀY BẮT ĐẦU -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Ngày bắt đầu
+                        </label>
+
+                        <input type="date"
+                               name="start_date"
+                               class="form-control"
+                               value="{{ edit_contract.start_date.strftime('%Y-%m-%d') if edit_contract else '' }}"
+                               required>
+                    </div>
+
+                    <!-- THỜI HẠN -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Thời hạn thuê (tháng)
+                        </label>
+
+                        <input type="number"
+                               name="rental_period"
+                               class="form-control"
+                               min="1"
+                               placeholder="Ví dụ: 12"
+                               value="{{ edit_contract.rental_period if edit_contract else '' }}"
+                               required>
+                    </div>
+
+                    <!-- SỐ NGƯỜI -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Số người ở
+                        </label>
+
+                        <input type="number"
+                               name="member_count"
+                               class="form-control"
+                               min="1"
+                               placeholder="Nhập số người"
+                               value="{{ edit_contract.member_count if edit_contract else 1 }}"
+                               required>
+                    </div>
+
+
+
+                    <!-- TIỀN CỌC -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Tiền đặt cọc (VNĐ)
+                        </label>
+
+                        <input type="number"
+                               name="deposit"
+                               class="form-control"
+                               min="0"
+                               step="1000"
+                               placeholder="Nhập tiền đặt cọc"
+                               value="{{ edit_contract.deposit if edit_contract else '' }}"
+                               required>
+                    </div>
+
+                </div>
+
+                <!-- NGÀY KẾT THÚC -->
+                <div class="alert alert-info mt-3 mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Ngày kết thúc hợp đồng được hệ thống tự động tính
+                    dựa trên ngày bắt đầu và thời hạn thuê.
+                </div>
+
+                <!-- NÚT THAO TÁC -->
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if edit_contract %}
+                            <i class="bi bi-check-circle me-1"></i>
+                            Cập nhật hợp đồng
+                        {% else %}
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Tạo hợp đồng
+                        {% endif %}
+                    </button>
+
+                    {% if edit_contract %}
+                    <a href="/staff/contracts"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Hủy
+                    </a>
+                    {% endif %}
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <!-- TÌM KIẾM VÀ LỌC -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET"
+                  action="/staff/contracts"
+                  class="row g-3 align-items-end">
+
+                <!-- TỪ KHÓA -->
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold">
+                        Tìm kiếm hợp đồng
+                    </label>
+
+                    <input type="text"
+                           name="kw"
+                           class="form-control"
+                           placeholder="Tên người thuê hoặc mã căn hộ..."
+                           value="{{ kw }}">
+                </div>
+
+                <!-- TRẠNG THÁI -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        Trạng thái hợp đồng
+                    </label>
+
+                    <select name="status" class="form-select">
+
+                        <option value="">Tất cả trạng thái</option>
+
+                        {% for st in contract_statuses %}
+                        <option value="{{ st.name }}"
+                            {% if selected_status == st.name %}
+                                selected
+                            {% endif %}>
+                            {% if st.name == 'ACTIVE' %}
+                                Đang hiệu lực
+                            {% elif st.name == 'EXPIRED' %}
+                                Đã hết hạn
+                            {% elif st.name == 'CANCELLED' %}
+                                Đã hủy
+                            {% endif %}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <!-- NÚT -->
+                <div class="col-md-3 d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>
+                        Tìm kiếm
+                    </button>
+
+                    <a href="/staff/contracts"
+                       class="btn btn-outline-secondary">
+                        Đặt lại
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <!-- DANH SÁCH HỢP ĐỒNG -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-file-earmark-text me-2"></i>
+                Danh sách hợp đồng
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã HĐ</th>
+                            <th>Người thuê</th>
+                            <th>Căn hộ</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Giá thuê</th>
+                            <th>Số người</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for contract in contracts %}
+                        <tr>
+
+                            <!-- MÃ HỢP ĐỒNG -->
+                            <td class="fw-semibold">
+                                HD{{ '%04d'|format(contract.id) }}
+                            </td>
+
+                            <!-- NGƯỜI THUÊ -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ contract.tenant.fullname }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ contract.tenant.username }}
+                                </small>
+                            </td>
+
+                            <!-- CĂN HỘ -->
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ contract.apartment.code }}
+                                </span>
+                            </td>
+
+                            <!-- NGÀY BẮT ĐẦU -->
+                            <td>
+                                {{ contract.start_date.strftime('%d/%m/%Y') }}
+                            </td>
+
+                            <!-- NGÀY KẾT THÚC -->
+                            <td>
+                                {{ contract.end_date.strftime('%d/%m/%Y') }}
+                            </td>
+
+                            <!-- GIÁ THUÊ -->
+                            <td>
+                                {{ "{:,.0f}".format(contract.rent_price) }} VNĐ
+                            </td>
+
+                            <!-- SỐ NGƯỜI -->
+                            <td>
+    {% set ns = namespace(total=0) %}
+
+    {% for c in contract.apartment.contracts %}
+        {% if c.status.name == 'ACTIVE' %}
+            {% set ns.total = ns.total + c.member_count %}
+        {% endif %}
+    {% endfor %}
+
+    {{ ns.total }} / {{ contract.apartment.max_occupants }} người
+</td>
+
+                            <!-- TRẠNG THÁI -->
+                            <td>
+
+                                {% if contract.status.name == 'ACTIVE' %}
+                                    <span class="badge bg-success">
+                                        Đang hiệu lực
+                                    </span>
+
+                                {% elif contract.status.name == 'EXPIRED' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Đã hết hạn
+                                    </span>
+
+                                {% elif contract.status.name == 'CANCELLED' %}
+                                    <span class="badge bg-danger">
+                                        Đã hủy
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- THAO TÁC -->
+                            <td class="text-center">
+
+                                {% if contract.status.name == 'ACTIVE' %}
+
+                                    <!-- SỬA -->
+                                    <a href="/staff/contracts?edit={{ contract.id }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Sửa hợp đồng">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <!-- HỦY -->
+                                    <form method="POST"
+                                          action="/staff/contracts/{{ contract.id }}/cancel"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn hủy hợp đồng này?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Hủy hợp đồng">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+                                    <span class="text-muted small">
+                                        Không có thao tác
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="9"
+                                class="text-center text-muted py-4">
+                                Không tìm thấy hợp đồng nào.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
