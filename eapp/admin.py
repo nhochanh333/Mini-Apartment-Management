@@ -732,6 +732,75 @@ class StaffView(AccountView):
 class TenantView(AccountView):
     column_default_sort = ('id', True)
 
+class StatsView(AuthenticatedView):
+    def is_accessible(self):
+        return (current_user.is_authenticated
+                and current_user.user_role == UserRoleEnum.MANAGER)
+
+    @expose('/')
+    def index(self):
+        # Lấy dữ liệu từ form
+        kw = request.args.get('kw')
+        time = request.args.get('time', 'month')
+        year = request.args.get('year', type=int)
+
+        if not year:
+            year = datetime.now().year
+
+        if time not in ['month', 'quarter']:
+            time = 'month'
+
+        # Thống kê doanh thu theo căn hộ
+        revenue_apartments = dao.stats_revenue_by_apartment(
+            kw=kw,
+            year=year
+        )
+
+        # Thống kê doanh thu theo thời gian
+        revenue_time = dao.stats_revenue_by_time(
+            year=year,
+            time=time
+        )
+
+        # Thống kê tình trạng căn hộ
+        apartment_status = dao.stats_apartment_status()
+
+        # Thống kê tình trạng hóa đơn
+        invoice_status = dao.stats_invoice_status()
+
+        # Tổng doanh thu và công nợ
+        total_revenue = dao.stats_total_revenue(year)
+        total_debt = dao.stats_total_debt()
+
+        # Tạo đủ 12 tháng hoặc 4 quý để biểu đồ không bị thiếu
+        if time == 'month':
+            labels = list(range(1, 13))
+        else:
+            labels = list(range(1, 5))
+
+        revenue_dict = {
+            int(s[0]): float(s[1] or 0)
+            for s in revenue_time
+        }
+
+        revenue_chart = [
+            (label, revenue_dict.get(label, 0))
+            for label in labels
+        ]
+
+        return self.render(
+            'admin/stats.html',
+            kw=kw,
+            time=time,
+            year=year,
+            revenue_apartments=revenue_apartments,
+            revenue_time=revenue_chart,
+            apartment_status=apartment_status,
+            invoice_status=invoice_status,
+            total_revenue=total_revenue,
+            total_debt=total_debt
+        )
+
 
 class LogoutView(AuthenticatedView):
     @expose('/')
@@ -748,6 +817,7 @@ admin.add_view(ContractView(Contract, db.session, name='Quản lý hợp đồng
 admin.add_view(InvoiceView(Invoice, db.session, name='Quản lý hóa đơn'))
 admin.add_view(PaymentView(Payment, db.session, name='Quản lý thanh toán'))
 admin.add_view(RuleView(Rule, db.session, name='Quản lý quy định'))
+admin.add_view(StatsView( name='Thống kê - Báo cáo'))
 admin.add_view(ManagerView(Manager, db.session, name='Quản lý Manager'))
 admin.add_view(StaffView(Staff, db.session, name='Quản lý Staff'))
 admin.add_view(TenantView(Tenant, db.session, name='Quản lý Tenant'))

@@ -1,0 +1,59 @@
+
+{% extends 'layout/base.html' %}
+
+{% block title %}Kết quả thanh toán{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="card shadow-sm mx-auto text-center"
+         style="max-width: 550px;">
+
+        <div class="card-body p-5">
+
+            {% if success %}
+                <div class="text-success mb-3">
+                    <i class="bi bi-check-circle-fill"
+                       style="font-size: 65px;"></i>
+                </div>
+
+                <h3 class="text-success">Thanh toán thành công!</h3>
+
+            {% else %}
+                <div class="text-danger mb-3">
+                    <i class="bi bi-x-circle-fill"
+                       style="font-size: 65px;"></i>
+                </div>
+
+                <h3 class="text-danger">Thanh toán thất bại!</h3>
+            {% endif %}
+
+            <p class="text-muted mt-3">{{ message }}</p>
+
+            <hr>
+
+            <div class="text-start">
+                <p>
+                    <strong>Mã giao dịch:</strong>
+                    {{ transaction.txn_ref }}
+                </p>
+
+                <p>
+                    <strong>Số tiền:</strong>
+                    {{ "{:,.0f}".format(transaction.amount) }} VNĐ
+                </p>
+
+                <p>
+                    <strong>Mã giao dịch VNPay:</strong>
+                    {{ transaction_no or 'Chưa có' }}
+                </p>
+            </div>
+
+            <a href="/"
+               class="btn btn-primary mt-3">
+                Quay lại
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

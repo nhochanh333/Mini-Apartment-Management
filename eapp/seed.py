@@ -138,7 +138,7 @@ apartments = [
         'max_occupants': 4,
         'status': ApartmentStatus.AVAILABLE,
         'description': 'Căn hộ Studio thiết kế hiện đại, phù hợp cho cá nhân hoặc cặp đôi.',
-        'image': 'https://www.thespruce.com/thmb/LptFKOjUKOPTzzMTiVZTEWoiBvY=/1974x1316/filters:no_upscale():max_bytes(150000):strip_icc()/Boutique-hotel-Room-Studio-Apartment-Ideas-587c08153df78c17b6ab82ca.jpg'
+        'image': 'https://tse3.mm.bing.net/th/id/OIP.DwXY6LUIbMNOoFu1zSvdpQHaE7?r=0&pid=Api&h=220&P=0'
     },
     {
         'code': 'A102',

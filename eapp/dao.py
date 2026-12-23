@@ -5,7 +5,7 @@ from eapp.models import Apartment, User, RoomType, ApartmentStatus, Manager, Sta
 from eapp import app,db
 from sqlalchemy import func
 # func : chứa hàm thống kê
-from datetime import date
+from datetime import date, datetime
 import calendar
 
 
@@ -545,7 +545,7 @@ def add_invoice(data):
     db.session.add(invoice)
     db.session.commit()
 
-    return invoice
+    return True, "Thêm hóa đơn thành công!"
 
 # Cập nhật hóa đơn
 def update_invoice(id, data):
@@ -688,6 +688,8 @@ def add_payment(data):
         invoice_id=invoice.id,
         amount=amount,
         method=data['method'],
+        txn_ref=data.get('txn_ref'),
+        vnp_transaction_no=data.get('vnp_transaction_no'),
         note=data.get('note')
     )
 
@@ -1107,7 +1109,95 @@ def get_tenant_payment_history(tenant_id):
         'payment_count': payment_count
     }
 
+# Thống kê doanh thu theo căn hộ
+def stats_revenue_by_apartment(kw=None, year=None):
+    query = (db.session.query(
+        Apartment.id,
+        Apartment.code,
+        func.sum(Payment.amount)
+    )
+    .join(Contract, Contract.apartment_id == Apartment.id)
+    .join(Invoice, Invoice.contract_id == Contract.id)
+    .join(Payment, Payment.invoice_id == Invoice.id))
 
+    if kw:
+        query = query.filter(Apartment.code.contains(kw))
+
+    if year:
+        query = query.filter(
+            func.extract('year', Payment.paid_at) == year
+        )
+
+    return (query.group_by(Apartment.id, Apartment.code)
+            .order_by(func.sum(Payment.amount).desc()).all())
+
+# Thống kê doanh thu theo tháng hoặc quý
+def stats_revenue_by_time(year=None, time='month'):
+    if not year:
+        year = datetime.now().year
+
+    if time not in ['month', 'quarter']:
+        time = 'month'
+
+    return (db.session.query(
+        func.extract(time, Payment.paid_at),
+        func.sum(Payment.amount)
+    )
+    .filter(func.extract('year', Payment.paid_at) == year)
+    .group_by(func.extract(time, Payment.paid_at))
+    .order_by(func.extract(time, Payment.paid_at))
+    .all())
+
+# Thống kê tình trạng căn hộ
+def stats_apartment_status():
+    return (db.session.query(
+        Apartment.status,
+        func.count(Apartment.id)
+    )
+    .group_by(Apartment.status)
+    .all())
+
+# 4. Thống kê tình trạng hóa đơn
+def stats_invoice_status():
+    return (db.session.query(
+        Invoice.status,
+        func.count(Invoice.id)
+    )
+    .group_by(Invoice.status)
+    .all())
+# Tính tổng doanh thu
+def stats_total_revenue(year=None):
+    query = db.session.query(
+        func.coalesce(func.sum(Payment.amount), 0)
+    )
+
+    if year:
+        query = query.filter(
+            func.extract('year', Payment.paid_at) == year
+        )
+
+    return query.scalar()
+
+# 6. Tính tổng công nợ
+def stats_total_debt():
+    paid_query = (db.session.query(
+        Payment.invoice_id,
+        func.sum(Payment.amount).label('paid_amount')
+    )
+    .group_by(Payment.invoice_id)
+    .subquery())
+
+    return db.session.query(
+        func.coalesce(
+            func.sum(
+                Invoice.total_amount -
+                func.coalesce(paid_query.c.paid_amount, 0)
+            ), 0
+        )
+    ).outerjoin(
+        paid_query,
+        Invoice.id == paid_query.c.invoice_id
+    ).scalar()
 # ====TENANT===
 
 # //homepage

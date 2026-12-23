@@ -1,0 +1,322 @@
+
+{% extends 'admin/master.html' %}
+
+{% block body %}
+
+<!-- Form lọc thống kê -->
+<form method="get" action="">
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <label class="form-label">Tìm kiếm mã căn</label>
+            <input type="text"
+                   name="kw"
+                   class="form-control"
+                   placeholder="Nhập mã căn..."
+                   value="{{ kw or '' }}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Thống kê theo
+            </label>
+            <br>
+            <select name="time" class="form-select">
+                <option value="month">Tháng</option>
+                <option value="quarter">Quý</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Năm</label>
+            <input type="number"
+                   name="year"
+                   class="form-control"
+                   value="{{ year }}">
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Thống kê
+            </button>
+        </div>
+
+    </div>
+</form>
+
+<!-- Tổng quan -->
+<div class="row mt-4">
+
+    <div class="col-md-6">
+        <div class="card shadow-sm p-3">
+            <h6>Tổng doanh thu năm {{ year }}</h6>
+            <h4 class="text-success">
+                {{ "{:,.0f}".format(total_revenue) }} VNĐ
+            </h4>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm p-3">
+            <h6>Tổng công nợ</h6>
+            <h4 class="text-danger">
+                {{ "{:,.0f}".format(total_debt) }} VNĐ
+            </h4>
+        </div>
+    </div>
+
+</div>
+
+<!-- Doanh thu theo căn hộ -->
+<div class="row mt-4">
+
+    <div class="col-md-5">
+        <h5>Doanh thu theo căn hộ</h5>
+
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã căn</th>
+                    <th>Doanh thu</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in revenue_apartments %}
+                <tr>
+                    <td>{{ s[1] }}</td>
+                    <td>{{ "{:,.0f}".format(s[2] or 0) }} VNĐ</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="text-center">
+                        Chưa có dữ liệu
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-7">
+        <h5>Biểu đồ doanh thu theo căn hộ</h5>
+        <canvas id="chartApartment"></canvas>
+    </div>
+
+</div>
+
+<!-- Doanh thu theo thời gian -->
+<div class="row mt-4">
+
+    <div class="col-md-5">
+        <h5>Doanh thu theo thời gian</h5>
+
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Doanh thu</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in revenue_time %}
+                <tr>
+                    <td>
+                        {% if time == 'month' %}
+                            Tháng {{ s[0] }}
+                        {% else %}
+                            Quý {{ s[0] }}
+                        {% endif %}
+                    </td>
+                    <td>{{ "{:,.0f}".format(s[1]) }} VNĐ</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-7">
+        <h5>Biểu đồ doanh thu theo thời gian</h5>
+        <canvas id="chartRevenue"></canvas>
+    </div>
+
+</div>
+
+<!-- Tình trạng căn hộ và hóa đơn -->
+<div class="row mt-4">
+
+    <div class="col-md-6">
+        <h5>Thống kê tình trạng căn hộ</h5>
+        <canvas id="chartApartmentStatus"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <h5>Thống kê tình trạng hóa đơn</h5>
+        <canvas id="chartInvoiceStatus"></canvas>
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Tạo màu ngẫu nhiên
+    function randomColor() {
+        const hue = Math.floor(Math.random() * 360);
+
+        return `hsl(${hue}, 70%, 55%)`;
+    }
+
+    // Tạo danh sách màu
+    function randomColors(length) {
+        const colors = [];
+
+        for (let i = 0; i < length; i++) {
+            colors.push(randomColor());
+        }
+
+        return colors;
+    }
+
+    // Dữ liệu doanh thu theo căn hộ
+    const apartmentLabels = [
+        {% for s in revenue_apartments %}
+            "{{ s[1] }}",
+        {% endfor %}
+    ];
+
+    const apartmentData = [
+        {% for s in revenue_apartments %}
+            {{ s[2] or 0 }},
+        {% endfor %}
+    ];
+
+    // Dữ liệu doanh thu theo thời gian
+    const timeLabels = [
+        {% for s in revenue_time %}
+            "{{ s[0] }}",
+        {% endfor %}
+    ];
+
+    const timeData = [
+        {% for s in revenue_time %}
+            {{ s[1] }},
+        {% endfor %}
+    ];
+
+    // Dữ liệu tình trạng căn hộ
+    const apartmentStatusLabels = [
+        {% for s in apartment_status %}
+            "{{ s[0].value }}",
+        {% endfor %}
+    ];
+
+    const apartmentStatusData = [
+        {% for s in apartment_status %}
+            {{ s[1] }},
+        {% endfor %}
+    ];
+
+    // Dữ liệu tình trạng hóa đơn
+    const invoiceStatusLabels = [
+        {% for s in invoice_status %}
+            "{{ s[0].value }}",
+        {% endfor %}
+    ];
+
+    const invoiceStatusData = [
+        {% for s in invoice_status %}
+            {{ s[1] }},
+        {% endfor %}
+    ];
+
+    // 1. Doanh thu theo căn hộ
+    new Chart(document.getElementById('chartApartment'), {
+        type: 'bar',
+
+        data: {
+            labels: apartmentLabels,
+
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: apartmentData,
+                backgroundColor: randomColors(apartmentData.length),
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // 2. Doanh thu theo thời gian
+    new Chart(document.getElementById('chartRevenue'), {
+        type: 'bar',
+
+        data: {
+            labels: timeLabels,
+
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: timeData,
+                backgroundColor: randomColors(timeData.length),
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true
+        }
+    });
+
+    // 3. Tình trạng căn hộ
+    new Chart(document.getElementById('chartApartmentStatus'), {
+        type: 'pie',
+
+        data: {
+            labels: apartmentStatusLabels,
+
+            datasets: [{
+                data: apartmentStatusData,
+                backgroundColor: randomColors(apartmentStatusData.length),
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+
+        options: {
+            responsive: true
+        }
+    });
+
+    // 4. Tình trạng hóa đơn
+    new Chart(document.getElementById('chartInvoiceStatus'), {
+        type: 'doughnut',
+
+        data: {
+            labels: invoiceStatusLabels,
+
+            datasets: [{
+                data: invoiceStatusData,
+                backgroundColor: randomColors(invoiceStatusData.length),
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+
+        options: {
+            responsive: true
+        }
+    });
+
+</script>
+
+
+{% endblock %}

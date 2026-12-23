@@ -219,6 +219,8 @@ class Payment(BaseModel):
     method = Column(String(30),nullable=False, default="BANK_TRANSFER")
     # Thời gian thanh toán
     paid_at = Column(DateTime, default=datetime.now)
+    txn_ref=Column(String(150))
+    vnp_transaction_no = Column(String(150))
     # Ghi chú
     note = Column(Text, nullable=True)
 
@@ -226,6 +228,26 @@ class Payment(BaseModel):
 
     def __str__(self):
         return f"Payment #{self.id} - {self.amount}"
+
+
+class VnpayTransaction(BaseModel):
+    __tablename__ = 'vnpay_transactions'
+
+    invoice_id = Column(Integer, ForeignKey('invoices.id'), nullable=False)
+    txn_ref = Column(String(150), unique=True, nullable=False)
+    amount = Column(BigInteger, nullable=False)
+    transaction_no = Column(String(150), nullable=True)
+    status = Column(String(20), default="PENDING", nullable=False)
+    created_at = Column(DateTime, default=datetime.now)
+
+    invoice = relationship(
+        "Invoice",
+        backref="vnpay_transactions",
+        lazy=True
+    )
+
+
+
 
 class Rule(BaseModel):
     __tablename__ = 'rules'

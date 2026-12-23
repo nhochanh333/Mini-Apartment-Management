@@ -1,16 +1,17 @@
 import hashlib
 import math
-from datetime import datetime
+from datetime import datetime, time
 from urllib.parse import urlencode
 
 import flask_login
-from flask import Flask, request, redirect, abort, flash
+from flask import Flask, request, redirect, abort, flash, session, jsonify
 from flask import render_template
-from eapp import dao, app, login
+from eapp import dao, app, login, db, vnpay
 
 from flask_login import login_user, logout_user, login_required, current_user
 
-from eapp.models import UserRoleEnum, RoomType, ApartmentStatus, ContractStatus, PaymentStatus, Contract
+from eapp.models import UserRoleEnum, RoomType, ApartmentStatus, ContractStatus, PaymentStatus, Contract, Payment, \
+    VnpayTransaction
 
 
 # URL trang chủ
@@ -23,6 +24,7 @@ def index():
         'index.html',
         featured_apartments=featured_apartments
     )
+
 
 @app.route('/apartments')
 def apartments():
@@ -77,7 +79,6 @@ def apartments():
 @app.route('/login')
 def login_view():
     return render_template('login.html')
-
 
 
 @app.route('/login', methods=['POST'])
@@ -331,11 +332,11 @@ def staff_contracts():
         success_msg=success_msg
     )
 
+
 # cancel hợp đồng
 @app.route('/staff/contracts/<int:contract_id>/cancel', methods=['POST'])
 @login_required
 def staff_cancel_contract(contract_id):
-
     if current_user.user_role != UserRoleEnum.STAFF:
         abort(403)
 
@@ -359,6 +360,7 @@ def staff_cancel_contract(contract_id):
     return redirect('/staff/contracts?' + urlencode({
         'success_msg': 'Hủy hợp đồng thành công!'
     }))
+
 
 # =========================
 # QUẢN LÝ HÓA ĐƠN - STAFF
@@ -419,8 +421,10 @@ def staff_invoices():
                 }))
 
         except (ValueError, TypeError, KeyError) as e:
+            print("Lỗi thêm/sửa hóa đơn:", e)
+
             return redirect('/staff/invoices?' + urlencode({
-                'err_msg': 'Dữ liệu hóa đơn không hợp lệ!'
+                'err_msg': str(e)
             }))
 
         return redirect('/staff/invoices?' + urlencode({
@@ -520,7 +524,7 @@ def staff_payments():
         payments = [
             p for p in payments
             if kw.lower() in p.invoice.contract.tenant.fullname.lower()
-            or kw.lower() in p.invoice.contract.apartment.code.lower()
+               or kw.lower() in p.invoice.contract.apartment.code.lower()
         ]
 
     if method:
@@ -542,6 +546,7 @@ def staff_payments():
 
     )
 
+
 @app.route('/tenant')
 @login_required
 def tenant_index():
@@ -553,6 +558,7 @@ def tenant_index():
         'tenant/index.html',
         **dashboard)
 
+
 @app.route('/tenant/contract')
 @login_required
 def tenant_contract():
@@ -562,7 +568,7 @@ def tenant_contract():
     # Lấy hợp đồng của người thuê hiện tại
     contracts = dao.get_tenant_contracts(current_user.id)
 
-    return render_template('tenant/contract.html',contracts=contracts)
+    return render_template('tenant/contract.html', contracts=contracts)
 
 
 @app.route('/tenant/invoices')
@@ -570,7 +576,7 @@ def tenant_contract():
 def tenant_invoices():
     if current_user.user_role != UserRoleEnum.TENANT:
         abort(403)
- # Lấy danh sách hóa đơn của Tenant
+    # Lấy danh sách hóa đơn của Tenant
     data = dao.get_tenant_invoices(current_user.id)
 
     return render_template(
@@ -584,7 +590,7 @@ def tenant_invoices():
 def tenant_payments():
     if current_user.user_role != UserRoleEnum.TENANT:
         abort(403)
- # Lấy lịch sử thanh toán của Tenant
+    # Lấy lịch sử thanh toán của Tenant
     data = dao.get_tenant_payment_history(current_user.id)
 
     return render_template(
@@ -593,12 +599,12 @@ def tenant_payments():
     )
 
 
-
 # ==PROFILE===
 @app.route('/profile')
 @login_required
 def profile():
     return render_template('profile.html')
+
 
 # ===== PROFILE =====
 
@@ -672,6 +678,277 @@ def change_password_process():
 
     return redirect('/profile')
 
+    # ==================== VNPAY ====================
+
+
+@app.route('/tenant/invoices/<int:invoice_id>/pay', methods=['POST'])
+@login_required
+def tenant_pay_invoice(invoice_id):
+    # Chỉ Tenant được thanh toán
+    if current_user.user_role != UserRoleEnum.TENANT:
+        abort(403)
+
+    # Lấy hóa đơn
+    invoice = dao.get_invoice_by_id(invoice_id)
+
+    if not invoice:
+        abort(404)
+
+    # Kiểm tra hóa đơn thuộc Tenant hiện tại
+    if invoice.contract.tenant_id != current_user.id:
+        abort(403)
+
+    # Tính số tiền còn nợ
+    amount = dao.get_remaining_amount(invoice.id)
+
+    if amount <= 0:
+        return jsonify({
+            "message": "Hóa đơn đã được thanh toán đầy đủ!"
+        }), 400
+
+    amount = int(round(amount))
+
+    # Tạo mã giao dịch
+    txn_ref = f"{invoice.id}_{current_user.id}_{datetime.now().strftime('%Y%m%d%H%M%S%f')}"
+    try:
+        # Tạo đường dẫn thanh toán
+        url = vnpay.build_vnpay_url(amount, txn_ref)
+
+        # Lưu giao dịch VNPay
+        transaction = VnpayTransaction(
+            invoice_id=invoice.id,
+            amount=amount,
+            txn_ref=txn_ref,
+            status="PENDING"
+        )
+
+        db.session.add(transaction)
+        db.session.commit()
+
+        return jsonify({
+            "payUrl": url
+        })
+
+    except Exception as e:
+        db.session.rollback()
+        print("Lỗi tạo thanh toán VNPay:", e)
+
+        return jsonify({
+            "message": "Không thể tạo giao dịch thanh toán!"
+        }), 500
+    except Exception as e:
+        db.session.rollback()
+        print("Lỗi tạo thanh toán VNPay:", e)
+
+        return jsonify({
+            "message": "Không thể tạo giao dịch thanh toán!"
+        }), 500
+
+
+@app.route('/tenant/vnpay_ipn', methods=['GET'])
+def tenant_vnpay_ipn():
+
+    # Lấy dữ liệu VNPay gửi về
+    data = request.args.to_dict()
+
+    # 1. Kiểm tra chữ ký
+    if not vnpay.verify_vnpay_signature(data):
+        return jsonify({
+            "RspCode": "97",
+            "Message": "Invalid signature"
+        })
+
+    # 2. Lấy mã giao dịch
+    txn_ref = data.get('vnp_TxnRef')
+
+    transaction = VnpayTransaction.query.filter_by(
+        txn_ref=txn_ref
+    ).first()
+
+    if not transaction:
+        return jsonify({
+            "RspCode": "01",
+            "Message": "Order not found"
+        })
+
+    # 3. Kiểm tra giao dịch đã xử lý chưa
+    if transaction.status == "SUCCESS":
+        return jsonify({
+            "RspCode": "00",
+            "Message": "Confirm Success"
+        })
+
+    if transaction.status != "PENDING":
+        return jsonify({
+            "RspCode": "02",
+            "Message": "Transaction already processed"
+        })
+
+    # 4. Kiểm tra số tiền
+    vnpay_amount = int(data.get('vnp_Amount', 0))
+
+    if vnpay_amount != transaction.amount * 100:
+        return jsonify({
+            "RspCode": "04",
+            "Message": "Invalid amount"
+        })
+
+    try:
+        # 5. Kiểm tra kết quả giao dịch
+        response_code = data.get('vnp_ResponseCode')
+        transaction_status = data.get('vnp_TransactionStatus')
+
+        if response_code == "00" and transaction_status == "00":
+
+            invoice = transaction.invoice
+
+            # Kiểm tra số tiền còn nợ
+            remaining = dao.get_remaining_amount(invoice.id)
+
+            if transaction.amount > remaining:
+                return jsonify({
+                    "RspCode": "04",
+                    "Message": "Invalid invoice amount"
+                })
+
+            # 6. Tạo bản ghi thanh toán
+            payment = Payment(
+                invoice_id=invoice.id,
+                amount=transaction.amount,
+                method="VNPAY",
+                txn_ref=transaction.txn_ref,
+                vnp_transaction_no=data.get('vnp_TransactionNo'),
+                note="Thanh toán qua VNPay"
+            )
+
+            db.session.add(payment)
+            db.session.flush()
+
+            # 7. Cập nhật trạng thái hóa đơn
+            dao.update_invoice_status(invoice)
+
+            # 8. Cập nhật trạng thái giao dịch VNPay
+            transaction.status = "SUCCESS"
+            transaction.transaction_no = data.get(
+                'vnp_TransactionNo'
+            )
+
+        else:
+            transaction.status = "FAILED"
+
+        db.session.commit()
+
+        return jsonify({
+            "RspCode": "00",
+            "Message": "Confirm Success"
+        })
+
+    except Exception as e:
+        db.session.rollback()
+        print("Lỗi xử lý VNPay IPN:", e)
+
+        return jsonify({
+            "RspCode": "99",
+            "Message": "Unknown error"
+        })
+
+
+@app.route('/tenant/vnpay_return')
+def tenant_vnpay_return():
+    data = request.args.to_dict()
+
+    # 1. Kiểm tra chữ ký VNPay
+    if not vnpay.verify_vnpay_signature(data):
+        return "Chữ ký VNPay không hợp lệ!", 400
+
+    # 2. Lấy giao dịch
+    txn_ref = data.get('vnp_TxnRef')
+
+    transaction = VnpayTransaction.query.filter_by(
+        txn_ref=txn_ref
+    ).first()
+
+    if not transaction:
+        return "Không tìm thấy giao dịch!", 404
+
+    # 3. Kiểm tra số tiền
+    vnpay_amount = int(data.get('vnp_Amount', 0))
+
+    if vnpay_amount != transaction.amount * 100:
+        return "Số tiền giao dịch không hợp lệ!", 400
+
+    # 4. Kiểm tra kết quả VNPay
+    response_code = data.get('vnp_ResponseCode')
+    transaction_status = data.get('vnp_TransactionStatus')
+
+    if response_code == "00" and transaction_status == "00":
+
+        try:
+            # 5. Kiểm tra giao dịch đã được xử lý chưa
+            if transaction.status != "SUCCESS":
+
+                invoice = transaction.invoice
+
+                # Kiểm tra số tiền còn nợ
+                remaining = dao.get_remaining_amount(invoice.id)
+
+                if transaction.amount > remaining:
+                    return "Số tiền thanh toán vượt quá công nợ!", 400
+
+                # 6. Tạo bản ghi thanh toán
+                payment = Payment(
+                    invoice_id=invoice.id,
+                    amount=transaction.amount,
+                    method="VNPAY",
+                    txn_ref=transaction.txn_ref,
+                    vnp_transaction_no=data.get('vnp_TransactionNo'),
+                    note="Thanh toán qua VNPay"
+                )
+
+                db.session.add(payment)
+                db.session.flush()
+
+                # 7. Cập nhật trạng thái hóa đơn
+                dao.update_invoice_status(invoice)
+
+                # 8. Cập nhật giao dịch VNPay
+                transaction.status = "SUCCESS"
+                transaction.transaction_no = data.get(
+                    'vnp_TransactionNo'
+                )
+
+                # 9. Lưu database
+                db.session.commit()
+
+            # Nếu IPN đã cập nhật trước thì không tạo Payment lần nữa
+
+            return render_template(
+                'tenant/vnpay_result.html',
+                success=True,
+                message="Thanh toán thành công!",
+                transaction=transaction,
+                transaction_no=data.get('vnp_TransactionNo')
+            )
+
+        except Exception as e:
+            db.session.rollback()
+            print("Lỗi cập nhật thanh toán VNPay:", e)
+
+            return "Có lỗi khi cập nhật thanh toán!", 500
+
+    else:
+        # Giao dịch thất bại
+        if transaction.status == "PENDING":
+            transaction.status = "FAILED"
+            db.session.commit()
+
+        return render_template(
+            'tenant/vnpay_result.html',
+            success=False,
+            message="Thanh toán không thành công!",
+            transaction=transaction,
+            transaction_no=data.get('vnp_TransactionNo')
+        )
 
 if __name__ == '__main__':
     with app.app_context():
